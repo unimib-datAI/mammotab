@@ -1,4 +1,3 @@
-import pandas
 import json
 from glob import glob
 import gzip

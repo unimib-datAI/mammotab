@@ -1,67 +1,33 @@
-import os
+"""Export directed column-property annotations from enriched page artifacts."""
+
+import argparse
 import csv
-import gzip
-from gzip import BadGzipFile
-import json
-from tqdm import tqdm
-from lamapi import LamAPI
-from collections import Counter
+import os
+from pathlib import Path
 
-lamapi = LamAPI()
-cache = {}
+from dotenv import load_dotenv
 
-
-def extract_relations(entities):
-    """Find relations"""
-    cpa_annotations = {}
-    for entity_row in entities:
-        for index, cell_annotation in enumerate(entity_row):
-            for index_2, cell_annotation_2 in enumerate(entity_row):
-                if index < index_2 and index != index_2 and cell_annotation != '' and cell_annotation != '':
-                    if f"{cell_annotation}_{cell_annotation_2}" not in cache:
-                        result = lamapi.predicates(
-                            [[cell_annotation, cell_annotation_2]])
-                        if result:
-                            if "message" not in result:
-                                cache[f"{cell_annotation}_{cell_annotation_2}"] = result[f"{cell_annotation} {cell_annotation_2}"]
-                                if f"{index}_{index_2}" not in cpa_annotations:
-                                    cpa_annotations[f"{index}_{index_2}"] = result[f"{cell_annotation} {cell_annotation_2}"]
-                                else:
-                                    cpa_annotations[f"{index}_{index_2}"].extend(
-                                        result[f"{cell_annotation} {cell_annotation_2}"])
-                    else:
-                        if f"{index}_{index_2}" not in cpa_annotations:
-                            cpa_annotations[f"{index}_{index_2}"] = cache[f"{cell_annotation}_{cell_annotation_2}"]
-                        else:
-                            cpa_annotations[f"{index}_{index_2}"].extend(
-                                cache[f"{cell_annotation}_{cell_annotation_2}"])
-
-    final_cpa_dict = {}
-    for key, value in cpa_annotations.items():
-        current_cpa = Counter(value).most_common()[0][0]
-        final_cpa_dict[key] = current_cpa
-
-    return final_cpa_dict
+from utilities.page_artifacts import pages_in
+from utilities.tables import body
+from utilities.wikidata_annotations import PredicateAnnotator
+from utilities.wikidata_index import WikidataIndex
 
 
-cpa = []
-for folder in tqdm(os.listdir("./wiki_tables_enriched/")):
-    for table in os.listdir(f"./wiki_tables_enriched/{folder}/"):
-        with gzip.open(f"./wiki_tables_enriched/{folder}/{table}", 'rb') as file:
-            try:
-                text = file.read()
-            except BadGzipFile as e:
-                continue
-            my_json = text.decode('utf8')
-            data = json.loads(my_json)
-            for table in data["tables"].keys():
-                entities = [
-                    row_gt for row_gt in data["tables"][table]["entity"]]
-                cpa_result = extract_relations(entities)
-                for key, value in cpa_result.items():
-                    col_1, col_2 = key.split("_")
-                    cpa.append([table, col_1, col_2, value])
+def main():
+    load_dotenv()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", nargs="?", type=Path, default=Path("wiki_tables_enriched"))
+    parser.add_argument("--index", default=os.environ.get("MAMMOTAB_INDEX", "wikidata.sqlite"))
+    parser.add_argument("--output", type=Path, default=Path("cpa_gt.csv"))
+    args = parser.parse_args()
+    with WikidataIndex(args.index) as index, args.output.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        annotator = PredicateAnnotator(index)
+        for _, page in pages_in(args.source, recursive=True):
+            for name, table in page["tables"].items():
+                for (left, right), property_id in annotator.annotate(body(table, "entity")).items():
+                    writer.writerow((name, left, right, property_id))
 
-    with open('cpa_gt.csv', 'w', newline='', encoding='utf8') as file:
-        writer = csv.writer(file)
-        writer.writerows(cpa)
+
+if __name__ == "__main__":
+    main()

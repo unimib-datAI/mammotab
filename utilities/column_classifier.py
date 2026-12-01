@@ -1,9 +1,11 @@
 import collections
 import re
 import string
-import nltk
-from nltk.corpus import stopwords
-nltk.download('stopwords')
+ENGLISH_STOPWORDS = frozenset(
+    "a an and are as at be been but by for from had has have he her his i in is it its me "
+    "of on or our she so that the their them there they this to up us was we were what when "
+    "where which who will with would you your".split()
+)
 
 def remove_punctuations(s, punctuation=string.punctuation):
     """
@@ -29,8 +31,7 @@ def remove_stopwords(tokens):
     :param tokens:
     :return:
     """
-    stops = set(stopwords.words("english"))
-    return [word for word in tokens if word not in stops]
+    return [word for word in tokens if word.casefold() not in ENGLISH_STOPWORDS]
 
 
 def retain_alpha_nums(s):
@@ -64,7 +65,7 @@ def uc(values: list) -> float:
     return len(unique_values) / len(values)
 
 
-def aw(values: list) -> float:
+def aw(values: list, language="en") -> float:
     """
         Average number of words in each cell
     """
@@ -75,7 +76,9 @@ def aw(values: list) -> float:
     cleaned = remove_extra_spaces(cleaned)
 
     # This is ok only for english corpus
-    words =remove_stopwords(cleaned.split(' '))
+    words = cleaned.split()
+    if language == "en":
+        words = remove_stopwords(words)
     number_of_words = len(words)
 
     return number_of_words / len(values)
@@ -105,8 +108,9 @@ def df(col_idx: int, first_ne_idx: int) -> float:
     return abs(float(col_idx - first_ne_idx))
 
 class ColumnClassifier:
-    def __init__(self, cols_data, cols_type):
+    def __init__(self, cols_data, cols_type, language="en"):
         self._cols_data = cols_data
+        self._language = language
 
         # 0: {NONE: 4, ID: 1, DATE: 5,...}
         self._cols_type = cols_type
@@ -150,7 +154,7 @@ class ColumnClassifier:
         lit_type = None
         if lit_count > 0.60 * rows_count:
             lit_type = max_type
-        elif aw(col) > 6:
+        elif aw(col, self._language) > 6:
             lit_type = "STRING"
 
         return lit_type

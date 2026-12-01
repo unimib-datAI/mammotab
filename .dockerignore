@@ -1,0 +1,15 @@
+*
+!LICENSE
+!requirements.txt
+!requirements-llm.txt
+!mammotab*.py
+!mammostats.py
+!check_duplicates.py
+!merge_title_dicts.py
+!parallel_*.sh
+!utilities/
+!utilities/*.py
+!utilities/acronyms.json
+!utilities/contractions.json
+!tests/
+!tests/*.py

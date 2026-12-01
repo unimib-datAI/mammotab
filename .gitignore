@@ -62,4 +62,13 @@ fails*
 url*
 venv*
 .*
+!.dockerignore
 *.pickle
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.gguf
+/dumps/
+/models/
+/work/
