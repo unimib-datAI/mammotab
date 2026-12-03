@@ -49,13 +49,13 @@ def main():
         for path, page in pages_in(args.source / args.shard):
             if page.get("wiki", args.wiki) != args.wiki:
                 parser.error(f"{path} belongs to {page['wiki']}, expected {args.wiki}")
-            tables = {}
-            for name, table in page["tables"].items():
+            for table in page["tables"].values():
                 normalize_page_table(table)
+                if page.get("title"):
+                    table.setdefault("source", {}).setdefault("title", page["title"])
                 classify_columns(table, language_for_wiki(args.wiki))
-                annotated = annotator.annotate(table)
-                if annotated is None:
-                    continue
+            tables = {}
+            for name, annotated in annotator.annotate_page(page["tables"].items()):
                 stats.update(annotated["stats"])
                 # The shard-wide dictionary contains links backed by sitelinks.
                 # Contextual matches belong to the individual table.

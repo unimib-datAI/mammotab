@@ -8,7 +8,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from utilities.page_artifacts import pages_in
-from utilities.tables import body
 from utilities.wikidata_annotations import PredicateAnnotator
 from utilities.wikidata_index import WikidataIndex
 
@@ -25,7 +24,7 @@ def main():
         annotator = PredicateAnnotator(index)
         for _, page in pages_in(args.source, recursive=True):
             for name, table in page["tables"].items():
-                for (left, right), property_id in annotator.annotate(body(table, "entity")).items():
+                for (left, right), property_id in annotator.annotate_table(table, wiki=page.get("wiki")).items():
                     writer.writerow((name, left, right, property_id))
 
 

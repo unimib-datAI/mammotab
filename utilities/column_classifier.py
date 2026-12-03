@@ -1,5 +1,3 @@
-import collections
-import re
 import string
 ENGLISH_STOPWORDS = frozenset(
     "a an and are as at be been but by for from had has have he her his i in is it its me "
@@ -34,37 +32,6 @@ def remove_stopwords(tokens):
     return [word for word in tokens if word.casefold() not in ENGLISH_STOPWORDS]
 
 
-def retain_alpha_nums(s):
-    """
-    Remove all non alpha-numeric characters
-    :param s:
-    :return:
-    """
-    return re.sub(r'[^a-zA-Z0-9]', ' ', s)
-
-
-# bag of words
-def bow(tokens):
-    """
-    Make bag of words table
-    :param tokens:
-    :return:
-    """
-    return dict(collections.Counter(re.findall(r'\w+', " ".join(tokens))))
-
-
-def uc(values: list) -> float:
-    """
-        Fraction of cells with unique content
-    """
-
-    if len(values) == 0:
-        return 0.0
-
-    unique_values = set(values)
-    return len(unique_values) / len(values)
-
-
 def aw(values: list, language="en") -> float:
     """
         Average number of words in each cell
@@ -84,28 +51,6 @@ def aw(values: list, language="en") -> float:
     return number_of_words / len(values)
     
 
-def emc(values: list) -> float:
-    """
-        Fraction of empty cells
-    """
-
-    if len(values) == 0:
-        return 0.0
-
-    empty_cells_count = sum([
-        1
-        for v in values
-        if len(v.strip()) == 0
-    ])
-
-    return empty_cells_count / len(values)
-
-
-def df(col_idx: int, first_ne_idx: int) -> float:
-    """
-        Distance from the first NE-column
-    """
-    return abs(float(col_idx - first_ne_idx))
 
 class ColumnClassifier:
     def __init__(self, cols_data, cols_type, language="en"):

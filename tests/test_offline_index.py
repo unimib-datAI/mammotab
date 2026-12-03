@@ -74,6 +74,155 @@ def cli(*args):
 
 
 class OfflineIndexTests(unittest.TestCase):
+    def test_cta_does_not_count_a_repeated_entity_as_distinct_evidence(self):
+        from utilities.wikidata_annotations import TableAnnotator
+
+        class Index:
+            def has_item(self, item):
+                return item in {"Q11", "Q12", "Q13", "Q20"}
+
+            @staticmethod
+            def common_types():
+                return set()
+
+            @staticmethod
+            def types(item):
+                return {"Q1": ("Q11",), "Q2": ("Q12",), "Q3": ("Q13",)}[item]
+
+            @staticmethod
+            def parents(item):
+                return ("Q20",) if item in {"Q11", "Q12", "Q13"} else ()
+
+        index = Index()
+        annotator = TableAnnotator(index, "enwiki")
+        items = ("Q1",) * 5 + ("Q2", "Q3")
+        types = tuple(map(index.types, items))
+        coverage, best = annotator._column_types(types, items=items)
+        self.assertAlmostEqual(dict(coverage)["Q11"], 5 / 7)
+        self.assertEqual(best, "Q20")
+
+    def test_cta_prefers_broader_class_if_the_specialization_covers_fewer_cells(self):
+        from utilities.wikidata_annotations import TableAnnotator
+
+        class Index:
+            def has_item(self, item):
+                return item in {"Q10", "Q11"}
+
+            def common_types(self):
+                return set()
+
+            def types(self, item):
+                return ()
+
+            def parents(self, item):
+                return ("Q10",) if item == "Q11" else ()
+
+        annotator = TableAnnotator(Index(), "enwiki")
+        _, best = annotator._column_types([("Q11",)] * 5 + [("Q10",)])
+        self.assertEqual(best, "Q10")
+        _, best = annotator._column_types([("Q11",)] * 6)
+        self.assertEqual(best, "Q11")
+
+    def test_cta_does_not_assign_a_distant_common_ancestor(self):
+        from utilities.wikidata_annotations import TableAnnotator
+
+        class Index:
+            def has_item(self, item):
+                return item in {"Q1", "Q2", "Q11", "Q12", "Q13", "Q21", "Q22", "Q23", "Q100"}
+
+            def common_types(self):
+                return set()
+
+            def types(self, item):
+                return ()
+
+            def parents(self, item):
+                fixed = {"Q1": "Q11", "Q2": "Q21", "Q11": "Q12", "Q21": "Q22",
+                         "Q12": "Q13", "Q22": "Q23", "Q13": "Q100", "Q23": "Q100"}
+                return (fixed[item],) if item in fixed else ()
+
+        annotator = TableAnnotator(Index(), "enwiki")
+        _, best = annotator._column_types([("Q1",), ("Q2",), ("Q2",)])
+        self.assertEqual(best, "")
+
+    def test_cta_refines_a_type_only_when_its_supporting_cells_are_preserved(self):
+        from utilities.wikidata_annotations import TableAnnotator
+
+        class Index:
+            def has_item(self, item):
+                return item in {"Q10", "Q20", "Q21", "Q30", "Q31", "Q33", "Q34"}
+
+            def common_types(self):
+                return set()
+
+            def types(self, item):
+                return ()
+
+            def parents(self, item):
+                return {"Q20": ("Q10",), "Q21": ("Q10",), "Q30": ("Q20",),
+                        "Q31": ("Q20", "Q21"), "Q33": ("Q20", "Q21"),
+                        "Q34": ("Q20", "Q21")}.get(item, ())
+
+        annotator = TableAnnotator(Index(), "enwiki")
+        self.assertEqual(annotator._column_types([("Q30", "Q10"), ("Q30",), ("Q31",)])[1], "Q20")
+        self.assertEqual(annotator._column_types([("Q30", "Q10"), ("Q30",), ("Q10",)])[1], "Q10")
+        self.assertEqual(annotator._column_types([("Q31", "Q10"), ("Q33",), ("Q34",)])[1], "Q10")
+
+    def test_cta_excludes_placeholders_only_with_named_distinct_entities(self):
+        from utilities.wikidata_annotations import TableAnnotator
+
+        class Index:
+            def has_item(self, item):
+                return item == "Q5"
+
+            def common_types(self):
+                return set()
+
+            def types(self, item):
+                return ()
+
+            def parents(self, item):
+                return ()
+
+            def label_candidates(self, language, cell):
+                return {"Alice": ("Q1",), "Bob": ("Q2",), "Carol": ("Q3",)}.get(cell, ())
+
+        annotator = TableAnnotator(Index(), "enwiki")
+        items = ("Q1", "Q2", "Q3", "", "", "")
+        types = (("Q5",),) * 3 + ((),) * 3
+        self.assertEqual(annotator._select_column_type(("Alice", "Bob", "Carol", "", "—", "N/A"), items, types)[1], "Q5")
+        self.assertEqual(annotator._select_column_type(("1", "2", "3", "", "—", "N/A"), items, types)[1], "")
+
+    def test_cpa_requires_an_unambiguous_majority_of_distinct_pairs(self):
+        from utilities.wikidata_annotations import PredicateAnnotator
+
+        class Index:
+            def predicates(self, subject, target):
+                return {
+                    ("Q1", "Q10"): ("P17", "P131"),
+                    ("Q2", "Q20"): ("P17", "P131"),
+                    ("Q3", "Q30"): ("P17",),
+                }.get((subject, target), ())
+
+        annotator = PredicateAnnotator(Index())
+        self.assertEqual(annotator.annotate([("Q1", "Q10")] * 5), {})
+        self.assertEqual(annotator.annotate([("Q1", "Q10"), ("Q2", "Q20")]), {})
+        self.assertEqual(annotator.annotate([("Q1", "Q10"), ("Q3", "Q30"), ("Q4", "Q40")]), {(0, 1): "P17"})
+        self.assertEqual(annotator.annotate([("Q3", "Q30"), ("Q4", "Q40")]), {})
+
+    def test_cpa_emits_ordered_subject_and_object_columns(self):
+        from utilities.wikidata_annotations import PredicateAnnotator
+
+        class Index:
+            def predicates(self, subject, target):
+                return {
+                    ("Q1", "Q10"): ("P155",), ("Q2", "Q20"): ("P155",),
+                    ("Q10", "Q1"): ("P156",), ("Q20", "Q2"): ("P156",),
+                }.get((subject, target), ())
+
+        pairs = [("Q10", "Q1"), ("Q20", "Q2"), ("Q30", "Q3")]
+        self.assertEqual(PredicateAnnotator(Index()).annotate(pairs), {(0, 1): "P156", (1, 0): "P155"})
+
     def test_build_snapshot_and_find_wikidata_facts(self):
         with tempfile.TemporaryDirectory() as temporary:
             snapshot = Path(temporary) / "wikidata.json.bz2"

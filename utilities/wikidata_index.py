@@ -2,20 +2,30 @@
 
 from contextlib import closing
 import json
+import logging
 import os
 from pathlib import Path
+import re
 import sqlite3
 import tempfile
+from time import monotonic
 import unicodedata
 
 from utilities.wikimedia_snapshots import open_snapshot, title_key
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+INTENTIONAL_REDIRECT_BADGE = "Q70894304"
+FILM_TITLE_QUALIFIER = re.compile(r"\([^)]*\bfilm\)", re.IGNORECASE)
+LOGGER = logging.getLogger(__name__)
 SCHEMA = """
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE items (id INTEGER PRIMARY KEY);
 CREATE TABLE titles (
+    wiki TEXT NOT NULL, title TEXT NOT NULL, item INTEGER NOT NULL,
+    PRIMARY KEY (wiki, title, item)
+) WITHOUT ROWID;
+CREATE TABLE intentional_redirects (
     wiki TEXT NOT NULL, title TEXT NOT NULL, item INTEGER NOT NULL,
     PRIMARY KEY (wiki, title, item)
 ) WITHOUT ROWID;
@@ -103,10 +113,11 @@ def _entity_claims(item, claims):
 
 
 def _store_batch(connection, rows):
-    items, titles, names, claims, descriptions = rows
+    items, titles, redirects, names, claims, descriptions = rows
     with connection:
         connection.executemany("INSERT INTO items VALUES (?)", items)
         connection.executemany("INSERT OR IGNORE INTO titles VALUES (?, ?, ?)", titles)
+        connection.executemany("INSERT OR IGNORE INTO intentional_redirects VALUES (?, ?, ?)", redirects)
         connection.executemany("INSERT OR IGNORE INTO names VALUES (?, ?, ?, ?, ?)", names)
         connection.executemany("INSERT OR IGNORE INTO claims VALUES (?, ?, ?)", claims)
         connection.executemany("INSERT INTO descriptions VALUES (?, ?, ?)", descriptions)
@@ -123,13 +134,15 @@ def build_index(snapshot, output, wikis):
         raise ValueError("Select Wikipedia site IDs such as enwiki or itwiki")
     wikis = sorted(set(wikis))
     languages = {language_for_wiki(wiki) for wiki in wikis}
-    rows = ([], [], [], [], [])
-    items, titles, names, claims, descriptions = rows
+    rows = ([], [], [], [], [], [])
+    items, titles, redirects, names, claims, descriptions = rows
     count = 0
     descriptor, filename = tempfile.mkstemp(prefix=".wikidata-", suffix=".sqlite", dir=output.parent)
     os.close(descriptor)
     temporary = Path(filename)
     try:
+        LOGGER.info("Reading Wikidata snapshot %s", Path(snapshot).name)
+        next_report = monotonic() + 60
         with closing(sqlite3.connect(temporary)) as connection:
             connection.executescript(SCHEMA)
             for entity in _read_entities(snapshot):
@@ -140,9 +153,13 @@ def build_index(snapshot, output, wikis):
                 items.append((number,))
                 sitelinks = entity.get("sitelinks", {})
                 for wiki in wikis:
-                    link = sitelinks.get(wiki, {}).get("title")
+                    sitelink = sitelinks.get(wiki, {})
+                    link = sitelink.get("title")
                     if link:
-                        titles.append((wiki, title_key(link), number))
+                        record = (wiki, title_key(link), number)
+                        titles.append(record)
+                        if INTENTIONAL_REDIRECT_BADGE in (sitelink.get("badges") or ()):
+                            redirects.append(record)
                 for lang in languages:
                     label = entity.get("labels", {}).get(lang, {}).get("value")
                     if label:
@@ -157,9 +174,14 @@ def build_index(snapshot, output, wikis):
                 claims.extend(_entity_claims(number, entity.get("claims", {})))
                 if len(items) >= 5000 or len(claims) >= 100000:
                     _store_batch(connection, rows)
+                    now = monotonic()
+                    if now >= next_report:
+                        LOGGER.info("Stored %s Wikidata items", f"{count:,}")
+                        next_report = now + 60
             if not count:
                 raise ValueError(f"No Wikidata items in {snapshot}")
             _store_batch(connection, rows)
+            LOGGER.info("Read %s Wikidata items. Building SQLite search indexes", f"{count:,}")
             with connection:
                 connection.execute("CREATE INDEX names_search ON names (lang, search, item)")
                 connection.execute("CREATE INDEX instances ON claims (object) WHERE property = 31")
@@ -186,8 +208,9 @@ class WikidataIndex:
         self._connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
         try:
             version, = self._connection.execute("PRAGMA user_version").fetchone()
-            if version != SCHEMA_VERSION:
+            if version not in {1, SCHEMA_VERSION}:
                 raise ValueError(f"Unsupported Wikidata index version {version} in {path}")
+            self.version = version
             self.metadata = dict(self._connection.execute("SELECT key, value FROM metadata"))
             self.wikis = tuple(json.loads(self.metadata["wikis"]))
         except Exception:
@@ -209,6 +232,14 @@ class WikidataIndex:
             (wiki, link if normalized else title_key(link, link=True)), "Q",
         )
 
+    def intentional_redirect(self, wiki, normalized_title):
+        if self.version == 1:
+            return ()
+        return self._values(
+            "SELECT item FROM intentional_redirects WHERE wiki=? AND title=? ORDER BY item",
+            (wiki, normalized_title), "Q",
+        )
+
     def has_item(self, item):
         return self._connection.execute(
             "SELECT 1 FROM items WHERE id=?", (entity_number(item),),
@@ -219,6 +250,48 @@ class WikidataIndex:
 
     def parents(self, item):
         return self._objects(item, 279)
+
+    def countries_of_origin(self, item):
+        return self._objects(item, 495)
+
+    def sports(self, item):
+        return self._objects(item, 641)
+
+    def home_venues(self, item):
+        return self._objects(item, 115)
+
+    def administrative_territories(self, item):
+        return self._objects(item, 131)
+
+    def industries(self, item):
+        return self._objects(item, 452)
+
+    def occupations(self, item):
+        return self._objects(item, 106)
+
+    def film_languages(self, item):
+        return self._objects(item, 364)
+
+    def film_composers(self, item):
+        return self._objects(item, 86)
+
+    def part_of_series(self, item):
+        return self._objects(item, 179)
+
+    def film_title_candidates(self, wiki, label):
+        """Return exact names and sitelinks, including film title disambiguators."""
+        title = title_key(label)
+        if not title:
+            return ()
+        candidates = set(self.label_candidates(language_for_wiki(wiki), label))
+        candidates.update(self.title(wiki, title, normalized=True))
+        matches = self._connection.execute(
+            "SELECT title, item FROM titles WHERE wiki=? AND title>=? AND title<?",
+            (wiki, f"{title} (", f"{title} )"),
+        )
+        candidates.update(f"Q{item}" for match, item in matches
+                          if FILM_TITLE_QUALIFIER.fullmatch(match[len(title) + 1:]))
+        return tuple(sorted(candidates, key=entity_number))
 
     def _objects(self, item, property_number):
         return self._values(
@@ -232,6 +305,12 @@ class WikidataIndex:
     def aliases(self, item, language):
         return self._values(
             "SELECT value FROM names WHERE item=? AND lang=? AND alias=1 ORDER BY value",
+            (entity_number(item), language),
+        )
+
+    def names(self, item, language):
+        return self._values(
+            "SELECT value FROM names WHERE item=? AND lang=? ORDER BY alias, value",
             (entity_number(item), language),
         )
 

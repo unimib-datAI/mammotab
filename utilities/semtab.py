@@ -3,19 +3,22 @@
 from collections import Counter
 from contextlib import ExitStack, closing
 import csv
+import gzip
+from io import TextIOWrapper
 import json
 from pathlib import Path
 import sqlite3
 
 from utilities.augmentations import COUNTERS
 from utilities.tables import body
-from utilities.wikidata_annotations import PredicateAnnotator
+from utilities.wikidata_annotations import ROW_INFERRED_STATUSES, PredicateAnnotator
 from utilities.wikidata_index import entity_number
 
 
 METRICS = (
     "n_tables", "ne_cols", "lit_cols", "cells", "rows", "cols", "tot_linked_cell",
-    "entities_found", "entities_not_found", "types_found", "types_not_found", "mentions", "nils",
+    "entities_found", "entities_not_found", "entities_inferred", "industry_disambiguations",
+    "types_found", "types_not_found", "mentions", "nils",
     "count_with_header", "count_with_caption", "generic_types", "specific_types",
     "filtered_types", "found_perfect_types", "tot_cols_with_types",
     "count_single_domain", "count_multi_domain", "llm_attempts", "llm_links",
@@ -62,22 +65,36 @@ def _iri(item):
     return item or "UNKNOWN"
 
 
-def _annotation_rows(name, table, predicates):
+def _annotation_rows(name, table, predicates, *, wiki=None):
     entities = body(table, "entity")
-    for column, values in enumerate(zip(*entities)):
-        if any(values):
-            for row, item in enumerate(values):
+    links = body(table, "link")
+    has_inferences = table.get("stats", {}).get("entities_inferred")
+    statuses = list(zip(*body(table, "link_status"))) if has_inferences else None
+    for column, (items, targets) in enumerate(zip(zip(*entities), zip(*links))):
+        annotated_column = (any(item and status not in ROW_INFERRED_STATUSES for item, status in zip(items, statuses[column]))
+                            if statuses else any(items))
+        for row, (item, link) in enumerate(zip(items, targets)):
+            if annotated_column or link or item:
                 yield "CEA", (name, row, column, _iri(item))
     for column, value in enumerate(table["col_type_perfect"]):
         yield "CTA", (name, column, _iri(value))
-    for (left, right), property_id in predicates.annotate(entities).items():
+    for (left, right), property_id in predicates.annotate_table(table, wiki=wiki).items():
         yield "CPA", (name, left, right, property_id)
 
 
-def export_dataset(tables, directory, stats_database, index, augmenter):
+def _open_table(directory, archive, name, *, newline=None):
+    if archive is None:
+        return (directory / name).open("x", encoding="utf-8", newline=newline)
+    if name in archive.NameToInfo:
+        raise FileExistsError(name)
+    return TextIOWrapper(archive.open(name, "w"), encoding="utf-8", newline=newline)
+
+
+def export_dataset(tables, directory, stats_database, index, augmenter, *, archive=None, wiki=None):
     """Write all products in one pass through the annotated table stream."""
     directory = Path(directory)
-    for label in ("tables", "json", "gt", "target"):
+    labels = ("tables", "json", "gt", "target") if archive is None else ("gt", "target")
+    for label in labels:
         (directory / label).mkdir()
     predicates = PredicateAnnotator(index)
     with ExitStack() as stack:
@@ -87,19 +104,23 @@ def export_dataset(tables, directory, stats_database, index, augmenter):
         for task in ("CEA", "CTA", "CPA"):
             for label in ("gt", "target"):
                 path = directory / label / f"{task}_mammotab_{label}.csv"
-                writers[task, label] = csv.writer(stack.enter_context(path.open("w", encoding="utf-8", newline="")))
+                if archive is None:
+                    stream = path.open("w", encoding="utf-8", newline="")
+                else:
+                    stream = gzip.open(path.with_suffix(".csv.gz"), "wt", encoding="utf-8", newline="", compresslevel=1)
+                writers[task, label] = csv.writer(stack.enter_context(stream))
         for name, table in tables:
             if not name or Path(name).name != name or name in {".", ".."}:
                 raise ValueError(f"Invalid table ID: {name!r}")
             augmenter.apply(table)
             text = body(table, "text")
-            with (directory / "tables" / f"{name}.csv").open("x", encoding="utf-8", newline="") as stream:
+            with _open_table(directory, archive, f"tables/{name}.csv", newline="") as stream:
                 writer = csv.writer(stream)
                 writer.writerow(f"col{column}" for column in range(len(text[0])))
                 writer.writerows(text)
-            with (directory / "json" / f"{name}.json").open("x", encoding="utf-8") as stream:
+            with _open_table(directory, archive, f"json/{name}.json") as stream:
                 json.dump(table, stream, ensure_ascii=False)
-            for task, row in _annotation_rows(name, table, predicates):
+            for task, row in _annotation_rows(name, table, predicates, wiki=wiki):
                 writers[task, "gt"].writerow(row)
                 writers[task, "target"].writerow(row[:-1])
             stats.add(table)

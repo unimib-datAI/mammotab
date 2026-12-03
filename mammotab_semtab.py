@@ -62,7 +62,7 @@ def main():
         staging.mkdir()
         augmenter = TableAugmenter(settings, random.Random(args.seed), index, language_for_wiki(args.wiki))
         stats = export_dataset(eligible_tables(args.source, args.wiki), staging, temporary / "stats.sqlite",
-                               index, augmenter)
+                               index, augmenter, wiki=args.wiki)
         staging.rename(args.output)
     shutil.copyfile(args.output / "mammostats_semtab.json", "mammostats_semtab.json")
     print(f"Exported {stats['n_tables']:,} tables")

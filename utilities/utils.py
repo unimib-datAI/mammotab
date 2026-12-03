@@ -1,20 +1,7 @@
-import random, string
 import re
-import pickle
 import wikitextparser as wtp
 from bs4 import BeautifulSoup
 
-def get_qid(uri):
-    uri = uri.strip()
-    uri = uri.replace('<','').replace('>','')
-    uri = uri.split('/')[-1]
-    uri = uri[1:]
-    if not uri.isnumeric():
-        return None
-    else:
-        uri = int(uri)
-        return uri
-    
 def normalize_links(text):
     text = text.strip().replace(' ', '_')
     try:
@@ -22,21 +9,6 @@ def normalize_links(text):
     except IndexError:
         return text
     return text
-
-def clean_links(link):
-    if '#' in link:
-        # remove links that refer to a page section
-        return ''
-    else:
-        return link
-    
-def debug_clean(_text):
-    print('CC', clean_cell(_text))
-    print('WTP', wtp.parse(_text).plain_text())
-    print('BS', BeautifulSoup(_text, 'lxml').text)
-
-def keygen():
-    return ''.join(random.choices(string.ascii_letters + string.digits, k=8)).upper()
 
 def clean_cell(string):
     string = str(string)  # Ensure the input is a string

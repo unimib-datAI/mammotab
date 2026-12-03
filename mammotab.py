@@ -1,6 +1,7 @@
 """Command-line entry point for MammoTab."""
 
 import argparse
+import logging
 import sqlite3
 import xml.etree.ElementTree as ET
 
@@ -34,9 +35,12 @@ def main(argv=None):
     run = commands.add_parser("run", help="Generate an offline SemTab dataset from Wikipedia dumps")
     run.add_argument("dumps", nargs="+", help="Wikipedia XML dumps or split shards")
     run.add_argument("--index", required=True, help="Local Wikidata index")
-    run.add_argument("--output", required=True, help="Path for the new dataset directory")
+    run.add_argument("--output", required=True, help="Path for the new dataset directory or ZIP file")
+    run.add_argument("--zip", action="store_true", help="Write the dataset as a compressed ZIP file")
     run.add_argument("--wiki", default="enwiki", help="Site ID of the input Wikipedia dumps")
     run.add_argument("--complete-wiki", action="store_true", help="Input files cover the edition's article namespace")
+    run.add_argument("--wikipedia-title-conflicts", metavar="FILE",
+                     help="UTF-8 list of absent titles with conflicting evidence, one title per line")
     run.add_argument("--min-links", type=positive_integer, default=3)
     run.add_argument("--max-rows", type=positive_integer, default=10000)
     run.add_argument("--max-columns", type=positive_integer, default=1000)
@@ -46,6 +50,7 @@ def main(argv=None):
     run.add_argument("--seed", type=int, default=0, help="Seed for data augmentation")
     run.add_argument("--llm-model", help="Optional path to a local instruction-tuned GGUF model")
     args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     try:
         if args.command == "index":
             count = build_index(args.snapshot, args.output, args.wiki or ["enwiki"])
@@ -59,7 +64,8 @@ def main(argv=None):
             )
             result = run_pipeline(
                 args.dumps, args.index, args.output, args.wiki, args.complete_wiki, extraction,
-                dict(args.augment), args.seed, args.llm_model,
+                dict(args.augment), args.seed, args.llm_model, compressed=args.zip,
+                wikipedia_title_conflicts=args.wikipedia_title_conflicts,
             )
             print(f"Exported {result['n_tables']:,} tables in {args.output}")
     except (OSError, ValueError, sqlite3.Error, ET.ParseError) as error:
