@@ -1,0 +1,238 @@
+\begin{thebibliography}{25}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abdelmageed et~al.(2022)Abdelmageed, Schindler, and
+  K{\"o}nig-Ries]{Abdelmageed2022BiodivTabDataset}
+Nora Abdelmageed, Sirko Schindler, and Birgitta K{\"o}nig-Ries.
+\newblock fusion-jena/{BiodivTab}.
+\newblock Zenodo, dataset, version {SemTab2022}, 2022.
+\newblock URL \url{https://doi.org/10.5281/zenodo.7319654}.
+
+\bibitem[Abdelmageed et~al.(2023{\natexlab{a}})Abdelmageed, Chen, Cutrona,
+  Efthymiou, Hassanzadeh, Hulsebos, Jim{\'e}nez-Ruiz, Sequeda, and
+  Srinivas]{Abdelmageed2023SemTab22}
+Nora Abdelmageed, Jiaoyan Chen, Vincenzo Cutrona, Vasilis Efthymiou, Oktie
+  Hassanzadeh, Madelon Hulsebos, Ernesto Jim{\'e}nez-Ruiz, Juan Sequeda, and
+  Kavitha Srinivas.
+\newblock Results of {SemTab} 2022.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2022)}, volume 3320 of \emph{CEUR Workshop
+  Proceedings}, pages 1--13, 2023{\natexlab{a}}.
+\newblock URL \url{https://ceur-ws.org/Vol-3320/paper0.pdf}.
+
+\bibitem[Abdelmageed et~al.(2023{\natexlab{b}})Abdelmageed, Schindler, and
+  K{\"o}nig-Ries]{Abdelmageed2023BiodivTab}
+Nora Abdelmageed, Sirko Schindler, and Birgitta K{\"o}nig-Ries.
+\newblock {BiodivTab}: Semantic table annotation benchmark construction,
+  analysis, and new additions.
+\newblock In \emph{Proceedings of the 17th International Workshop on Ontology
+  Matching}, volume 3324 of \emph{CEUR Workshop Proceedings}, pages 37--48,
+  2023{\natexlab{b}}.
+\newblock URL \url{https://ceur-ws.org/Vol-3324/om2022_LTpaper4.pdf}.
+
+\bibitem[Avogadro et~al.(2023)Avogadro, Cremaschi, D'Adda, {De Paoli}, and
+  Palmonari]{Avogadro2023LamAPI}
+Roberto Avogadro, Marco Cremaschi, Fabio D'Adda, Flavio {De Paoli}, and Matteo
+  Palmonari.
+\newblock {LamAPI}: A comprehensive tool for string-based entity retrieval with
+  type-base filters.
+\newblock In \emph{Proceedings of the 17th International Workshop on Ontology
+  Matching}, volume 3324 of \emph{CEUR Workshop Proceedings}, pages 25--36,
+  2023.
+\newblock URL \url{https://ceur-ws.org/Vol-3324/om2022_LTpaper3.pdf}.
+
+\bibitem[Cremaschi et~al.(2025)Cremaschi, Belotti, D'Souza, and
+  Palmonari]{Cremaschi2025MammoTab25Dataset}
+Marco Cremaschi, Federico Belotti, Jennifer D'Souza, and Matteo Palmonari.
+\newblock {MammoTab} 25: A large-scale dataset for semantic table
+  interpretation -- training, testing, and detecting weaknesses.
+\newblock Zenodo, dataset, version 1, 2025.
+\newblock URL \url{https://doi.org/10.5281/zenodo.16562700}.
+
+\bibitem[Cremaschi et~al.(2026)Cremaschi, Belotti, D'Souza, and
+  Palmonari]{Cremaschi2026MammoTab25}
+Marco Cremaschi, Federico Belotti, Jennifer D'Souza, and Matteo Palmonari.
+\newblock {MammoTab} 25: A large-scale dataset for semantic table
+  interpretation -- training, testing, and detecting weaknesses.
+\newblock In \emph{The Semantic Web -- {ISWC} 2025}, volume 16141 of
+  \emph{Lecture Notes in Computer Science}, pages 131--148. Springer, 2026.
+\newblock \doi{10.1007/978-3-032-09530-5_8}.
+
+\bibitem[Cutrona et~al.(2020)Cutrona, Bianchi, Jim{\'e}nez-Ruiz, and
+  Palmonari]{Cutrona2020ToughTables}
+Vincenzo Cutrona, Federico Bianchi, Ernesto Jim{\'e}nez-Ruiz, and Matteo
+  Palmonari.
+\newblock Tough tables: Carefully evaluating entity linking for tabular data.
+\newblock In \emph{The Semantic Web -- {ISWC} 2020}, volume 12507 of
+  \emph{Lecture Notes in Computer Science}, pages 328--343. Springer, 2020.
+\newblock \doi{10.1007/978-3-030-62466-8_21}.
+
+\bibitem[Deng et~al.(2021)Deng, Sun, Lees, Wu, and Yu]{Deng2021TURL}
+Xiang Deng, Huan Sun, Alyssa Lees, You Wu, and Cong Yu.
+\newblock {TURL}: Table understanding through representation learning.
+\newblock \emph{Proceedings of the VLDB Endowment}, 14\penalty0 (3):\penalty0
+  307--319, 2021.
+\newblock \doi{10.14778/3430915.3430921}.
+
+\bibitem[Efthymiou et~al.(2017)Efthymiou, Hassanzadeh, Rodriguez-Muro, and
+  Christophides]{Efthymiou2017WikiGS}
+Vasilis Efthymiou, Oktie Hassanzadeh, Mariano Rodriguez-Muro, and Vassilis
+  Christophides.
+\newblock Matching web tables with knowledge base entities: From entity lookups
+  to entity embeddings.
+\newblock In \emph{The Semantic Web -- {ISWC} 2017}, volume 10587 of
+  \emph{Lecture Notes in Computer Science}, pages 260--277. Springer, 2017.
+\newblock \doi{10.1007/978-3-319-68288-4_16}.
+
+\bibitem[Hassanzadeh et~al.(2023)Hassanzadeh, Abdelmageed, Efthymiou, Chen,
+  Cutrona, Hulsebos, Jim{\'e}nez-Ruiz, Khatiwada, Korini, Kruit, Sequeda, and
+  Srinivas]{Hassanzadeh2023SemTab}
+Oktie Hassanzadeh, Nora Abdelmageed, Vasilis Efthymiou, Jiaoyan Chen, Vincenzo
+  Cutrona, Madelon Hulsebos, Ernesto Jim{\'e}nez-Ruiz, Aamod Khatiwada, Keti
+  Korini, Benno Kruit, Juan Sequeda, and Kavitha Srinivas.
+\newblock Results of {SemTab} 2023.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2023)}, volume 3557 of \emph{CEUR Workshop
+  Proceedings}, pages 1--14, 2023.
+\newblock URL \url{https://ceur-ws.org/Vol-3557/paper0.pdf}.
+
+\bibitem[Hassanzadeh et~al.(2025)Hassanzadeh, Cremaschi, D'Adda, Azanzi, Bikim,
+  and Jim{\'e}nez-Ruiz]{Hassanzadeh2025SemTab}
+Oktie Hassanzadeh, Marco Cremaschi, Fabio D'Adda, Fidel~Jiomekong Azanzi,
+  Jean~Petit Bikim, and Ernesto Jim{\'e}nez-Ruiz.
+\newblock Results of {SemTab} 2025.
+\newblock In \emph{Proceedings of the 20th International Workshop on Ontology
+  Matching}, volume 4144 of \emph{CEUR Workshop Proceedings}, pages 216--220,
+  2025.
+\newblock URL \url{https://ceur-ws.org/Vol-4144/om2025-SemTab-paper0.pdf}.
+
+\bibitem[Hulsebos et~al.(2023)Hulsebos, Demiralp, and
+  Groth]{Hulsebos2023GitTables}
+Madelon Hulsebos, {\c{C}}a{\u{g}}atay Demiralp, and Paul Groth.
+\newblock {GitTables}: A large-scale corpus of relational tables.
+\newblock \emph{Proceedings of the ACM on Management of Data}, 1\penalty0
+  (1):\penalty0 1--17, 2023.
+\newblock \doi{10.1145/3588710}.
+\newblock Article 30.
+
+\bibitem[Jim{\'e}nez-Ruiz et~al.(2020{\natexlab{a}})Jim{\'e}nez-Ruiz,
+  Hassanzadeh, Efthymiou, Chen, and Srinivas]{JimenezRuiz2020SemTab}
+Ernesto Jim{\'e}nez-Ruiz, Oktie Hassanzadeh, Vasilis Efthymiou, Jiaoyan Chen,
+  and Kavitha Srinivas.
+\newblock {SemTab} 2019: Resources to benchmark tabular data to knowledge graph
+  matching systems.
+\newblock In \emph{The Semantic Web}, volume 12123 of \emph{Lecture Notes in
+  Computer Science}, pages 514--530. Springer, 2020{\natexlab{a}}.
+\newblock \doi{10.1007/978-3-030-49461-2_30}.
+
+\bibitem[Jim{\'e}nez-Ruiz et~al.(2020{\natexlab{b}})Jim{\'e}nez-Ruiz,
+  Hassanzadeh, Efthymiou, Chen, Srinivas, and
+  Cutrona]{JimenezRuiz2020SemTabResults}
+Ernesto Jim{\'e}nez-Ruiz, Oktie Hassanzadeh, Vasilis Efthymiou, Jiaoyan Chen,
+  Kavitha Srinivas, and Vincenzo Cutrona.
+\newblock Results of {SemTab} 2020.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2020)}, volume 2775 of \emph{CEUR Workshop
+  Proceedings}, pages 1--8, 2020{\natexlab{b}}.
+\newblock URL \url{https://ceur-ws.org/Vol-2775/paper0.pdf}.
+
+\bibitem[Jiomekong et~al.(2023)Jiomekong, Etoga, Foko, Tsague, Folefac, Kana,
+  Sow, and Camara]{Jiomekong2023TSOTSA}
+Azanzi Jiomekong, Cosmas Etoga, Brice Foko, Vadel Tsague, Martins Folefac,
+  Sorel Kana, Mouhamadou~Mansour Sow, and Gaoussou Camara.
+\newblock A large scale corpus of food composition tables.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2022)}, volume 3320 of \emph{CEUR Workshop
+  Proceedings}, pages 34--36, 2023.
+\newblock URL \url{https://ceur-ws.org/Vol-3320/paper4.pdf}.
+
+\bibitem[Korini et~al.(2023)Korini, Peeters, and Bizer]{Korini2022SOTAB}
+Keti Korini, Ralph Peeters, and Christian Bizer.
+\newblock {SOTAB}: The {WDC} {Schema.org} table annotation benchmark.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2022)}, volume 3320 of \emph{CEUR Workshop
+  Proceedings}, pages 14--19, 2023.
+\newblock URL \url{https://ceur-ws.org/Vol-3320/paper1.pdf}.
+
+\bibitem[Lehmberg and Bizer(2017)]{Lehmberg2017Stitching}
+Oliver Lehmberg and Christian Bizer.
+\newblock Stitching web tables for improving matching quality.
+\newblock \emph{Proceedings of the VLDB Endowment}, 10\penalty0 (11):\penalty0
+  1502--1513, 2017.
+\newblock \doi{10.14778/3137628.3137657}.
+\newblock URL \url{https://www.vldb.org/pvldb/vol10/p1502-lehmberg.pdf}.
+
+\bibitem[Limaye et~al.(2010)Limaye, Sarawagi, and
+  Chakrabarti]{Limaye2010WebTables}
+Girija Limaye, Sunita Sarawagi, and Soumen Chakrabarti.
+\newblock Annotating and searching web tables using entities, types and
+  relationships.
+\newblock \emph{Proceedings of the VLDB Endowment}, 3\penalty0 (1--2):\penalty0
+  1338--1347, 2010.
+\newblock \doi{10.14778/1920841.1921005}.
+\newblock URL \url{https://www.cse.iitb.ac.in/~sunita/papers/vldb2010.pdf}.
+
+\bibitem[Marzocchi et~al.(2022)Marzocchi, Cremaschi, Pozzi, Avogadro, and
+  Palmonari]{Marzocchi2022MammoTab22Dataset}
+Mattia Marzocchi, Marco Cremaschi, Riccardo Pozzi, Roberto Avogadro, and Matteo
+  Palmonari.
+\newblock {MammoTab} 22: A giant and comprehensive dataset for semantic table
+  interpretation.
+\newblock Zenodo, dataset, version 1.0, 2022.
+\newblock URL \url{https://doi.org/10.5281/zenodo.7014472}.
+
+\bibitem[Marzocchi et~al.(2023)Marzocchi, Cremaschi, Pozzi, Avogadro, and
+  Palmonari]{Marzocchi2022MammoTab}
+Mattia Marzocchi, Marco Cremaschi, Riccardo Pozzi, Roberto Avogadro, and Matteo
+  Palmonari.
+\newblock {MammoTab}: A giant and comprehensive dataset for semantic table
+  interpretation.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2022)}, volume 3320 of \emph{CEUR Workshop
+  Proceedings}, pages 28--33, 2023.
+\newblock URL \url{https://ceur-ws.org/Vol-3320/paper3.pdf}.
+
+\bibitem[Mazurek et~al.(2023)Mazurek, Wiewel, and Kruit]{Mazurek2023Wikary}
+Igor Mazurek, Berend Wiewel, and Benno Kruit.
+\newblock {Wikary}: A dataset of {N}-ary {Wikipedia} tables matched to
+  qualified {Wikidata} statements.
+\newblock In \emph{Proceedings of the Semantic Web Challenge on Tabular Data to
+  Knowledge Graph Matching ({SemTab} 2022)}, volume 3320 of \emph{CEUR Workshop
+  Proceedings}, pages 20--27, 2023.
+\newblock URL \url{https://ceur-ws.org/Vol-3320/paper2.pdf}.
+
+\bibitem[Ritze and Bizer(2017)]{Ritze2017T2Dv2}
+Dominique Ritze and Christian Bizer.
+\newblock Matching web tables to {DBpedia}: A feature utility study.
+\newblock In \emph{Proceedings of the 20th International Conference on
+  Extending Database Technology ({EDBT})}, pages 210--221, 2017.
+\newblock \doi{10.5441/002/edbt.2017.20}.
+
+\bibitem[Singh et~al.(2022)Singh, Aji, Singh, and
+  Christodoulopoulos]{Singh2022REDTab}
+Siffi Singh, Alham~Fikri Aji, Gaurav Singh, and Christos Christodoulopoulos.
+\newblock A relation extraction dataset for knowledge extraction from web
+  tables.
+\newblock In \emph{Proceedings of the 29th International Conference on
+  Computational Linguistics}, pages 2319--2327, 2022.
+\newblock URL \url{https://aclanthology.org/2022.coling-1.203/}.
+
+\bibitem[Vrande{\v{c}}i{\'{c}} and Kr{\"{o}}tzsch(2014)]{Vrandecic2014Wikidata}
+Denny Vrande{\v{c}}i{\'{c}} and Markus Kr{\"{o}}tzsch.
+\newblock {Wikidata}: A free collaborative knowledgebase.
+\newblock \emph{Communications of the ACM}, 57\penalty0 (10):\penalty0 78--85,
+  2014.
+\newblock \doi{10.1145/2629489}.
+
+\bibitem[Zhang(2017)]{Zhang2017TableMiner}
+Ziqi Zhang.
+\newblock Effective and efficient semantic table interpretation using
+  {TableMiner+}.
+\newblock \emph{Semantic Web}, 8\penalty0 (6):\penalty0 921--957, 2017.
+\newblock \doi{10.3233/SW-160242}.
+
+\end{thebibliography}
