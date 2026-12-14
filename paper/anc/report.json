@@ -1,0 +1,270 @@
+{
+  "assigned_item_statuses": {
+    "basketball_guard": 3339,
+    "book_section": 10,
+    "column_repeat": 270466,
+    "context": 11013,
+    "country_topic": 437,
+    "economy_country": 329,
+    "election_state": 2260,
+    "expanded_pipe": 43,
+    "municipal_venue": 2,
+    "occupation_title": 5,
+    "redirect": 4526166,
+    "redirect_title": 222228,
+    "repaired_title": 249,
+    "reviewed_link": 73,
+    "reviewed_unlinked": 19,
+    "row_p115": 144,
+    "row_p131": 145,
+    "row_p179": 117,
+    "row_p400_p123": 7,
+    "row_p452": 40,
+    "row_p495": 5227,
+    "row_p8031": 18,
+    "row_party_color": 266,
+    "section": 31717,
+    "section_actor": 1,
+    "section_role": 3601,
+    "template_position": 1455,
+    "title": 39142105,
+    "wikidata": 66
+  },
+  "bytes": 6230111631,
+  "class_singletons": 1928,
+  "counts": {
+    "CEA": 69659707,
+    "CPA": 534380,
+    "CTA": 8963741,
+    "bidirectional": 39149,
+    "cells": 169907823,
+    "columns": 8963741,
+    "copied_direct": 26511,
+    "direct_below": 305952,
+    "direct_meets": 1500006,
+    "direct_none": 136255,
+    "full_rows": 123721,
+    "identical_json": 1716682,
+    "item_linked": 43945430,
+    "item_unlinked": 276118,
+    "nil": 2942156,
+    "repeated_pairs": 82346,
+    "rows": 33044941,
+    "same_property": 1772,
+    "tables": 1716682,
+    "tables_with_cpa": 308601,
+    "threshold_with_copies_only": 216,
+    "two_pairs": 57120,
+    "under_half": 145680,
+    "under_half_two_pairs": 41251,
+    "under_quarter": 66755,
+    "under_two_pairs": 0,
+    "unknown_linked": 689287,
+    "unknown_unlinked": 21806716,
+    "untyped_candidates": 1374076,
+    "untyped_empty": 5647452,
+    "with_caption": 227464,
+    "with_header": 1620188
+  },
+  "distinct_classes": 7305,
+  "distinct_items": 3465400,
+  "distinct_properties": 526,
+  "generator": "3.0.0",
+  "output_sha256": {
+    "cpa_evidence.csv": "a9d1b6d90fafcf27cbbc355aa5b719675abbab65b68b5cb588383bfe7c105da2",
+    "cta_evidence.csv": "3f19c69113fbbfda9482c19c7a4aa00533506243cd78dfa474833a6ee5a664d9",
+    "gt/CEA_mammotab_gt.csv": "39191f563f4a8f456a6cfe23015a489f22adadb83238aaf7c6bdc7f5e37b49cb",
+    "gt/CPA_mammotab_gt.csv": "b02951775a75109ad829c58e1442d3d57090f9dfa1b1b17d72e4c702b82a51a5",
+    "gt/CTA_mammotab_gt.csv": "b1801e2dc231276e164ec9107bbdd3c00b09461d8b75168b318304d640ca84d7",
+    "target/CEA_mammotab_target.csv": "87ee4f57954ad3017ac37434bd9c76d9797766c3c7b44e7278e8c32993a76017",
+    "target/CPA_mammotab_target.csv": "470f885ba1ff51b7d39ee907aededb6031117911775c0330d1ca6fc743b42ffe",
+    "target/CTA_mammotab_target.csv": "3e4774beb5a4388b6b236a3690970bec1f295254d3e8420a7b99d9e546512d77"
+  },
+  "property_singletons": 77,
+  "refinement": {
+    "corrections": {
+      "cells": 122,
+      "files": {
+        "enwiki_20261101.tsv": "296819ac40a946e8d48417d33682efff47bdcee80d34b21cf4ae876a24a92ad6",
+        "type_evidence.tsv": "f192bb0c3c8c0fced8d5282bf1e29d0907e4334693d2cf365df8533961504406",
+        "type_groups.tsv": "3a5f9552026f4591c1f1c634b34cfaa1cb79df266464d46bf3a7a581a011c166"
+      },
+      "input_sha256": "ee728b0f590b2f58e05392821555c79d489943e8453cd824ade1068ccb5915c6",
+      "tables": 54
+    },
+    "development": {
+      "canonical_fills": 606877,
+      "canonical_match": 3304325,
+      "canonical_miss": 5412,
+      "direct": 35095720,
+      "person_fills": 159568,
+      "person_match": 449123,
+      "person_miss": 219,
+      "phase": 309,
+      "production_country": 52,
+      "repeated": 7448753,
+      "residence": 47,
+      "review_tables": 42,
+      "reviewed_abstain": 17,
+      "reviewed_cells": 82,
+      "reviewed_cpa": 8,
+      "reviewed_cta": 19,
+      "reviewed_link": 51,
+      "reviewed_unlinked": 14,
+      "role_conflict": 809,
+      "selected_canonical_match": 2594928,
+      "selected_fills": 218353,
+      "selected_match": 2595835,
+      "selected_miss": 1585,
+      "selected_other_match": 907,
+      "selected_other_miss": 1585,
+      "single_delta": 104,
+      "tables": 1371975,
+      "tables_changed": 33102,
+      "tables_with_fills": 32522,
+      "two_canonical_fills": 58785,
+      "two_canonical_match": 2146712,
+      "two_canonical_miss": 1366,
+      "two_runs_fills": 107673,
+      "two_runs_match": 4494874,
+      "two_runs_miss": 9391,
+      "unanimous_fills": 1158683,
+      "unanimous_match": 6830156,
+      "unanimous_miss": 192264
+    },
+    "input": "mammotab_dataset_en_2026-11-01-audited.zip",
+    "rule": "two_canonical or person with human role veto",
+    "sha256": "ee728b0f590b2f58e05392821555c79d489943e8453cd824ade1068ccb5915c6",
+    "split": "validation if page ID mod 5 = 0, development otherwise",
+    "validation": {
+      "canonical_fills": 145422,
+      "canonical_match": 813181,
+      "canonical_miss": 1388,
+      "direct": 8794779,
+      "person_fills": 38999,
+      "person_match": 112350,
+      "person_miss": 90,
+      "phase": 59,
+      "production_country": 4,
+      "repeated": 1840991,
+      "residence": 19,
+      "review_tables": 12,
+      "reviewed_abstain": 13,
+      "reviewed_cells": 40,
+      "reviewed_cpa": 3,
+      "reviewed_cta": 9,
+      "reviewed_link": 22,
+      "reviewed_unlinked": 5,
+      "role_conflict": 124,
+      "selected_canonical_match": 639556,
+      "selected_fills": 52113,
+      "selected_match": 639780,
+      "selected_miss": 398,
+      "selected_other_match": 224,
+      "selected_other_miss": 398,
+      "single_delta": 27,
+      "tables": 344707,
+      "tables_changed": 8186,
+      "tables_with_fills": 8056,
+      "two_canonical_fills": 13114,
+      "two_canonical_match": 527430,
+      "two_canonical_miss": 308,
+      "two_runs_fills": 24006,
+      "two_runs_match": 1098641,
+      "two_runs_miss": 2427,
+      "unanimous_fills": 284915,
+      "unanimous_match": 1682513,
+      "unanimous_miss": 49035
+    }
+  },
+  "scope": "CEA/CTA from stored assignments, CPA from stored properties, eligibility recomputed",
+  "sha256": "fb79e9c97b4be9ade296c6e3cf34391235d18107ba9dbfdc6d0383a22f70c1f5",
+  "shards": 19,
+  "source": "mammotab_dataset_en_2026-11-01-corrected.zip",
+  "top_classes": [
+    [
+      "Q5",
+      533885
+    ],
+    [
+      "Q476028",
+      141743
+    ],
+    [
+      "Q27020041",
+      97263
+    ],
+    [
+      "Q11424",
+      65155
+    ],
+    [
+      "Q7278",
+      45213
+    ],
+    [
+      "Q2338524",
+      37681
+    ],
+    [
+      "Q3624078",
+      34622
+    ],
+    [
+      "Q5398426",
+      28528
+    ],
+    [
+      "Q18608583",
+      28271
+    ],
+    [
+      "Q16510064",
+      22293
+    ]
+  ],
+  "top_properties": [
+    [
+      "P175",
+      66433
+    ],
+    [
+      "P54",
+      43498
+    ],
+    [
+      "P361",
+      43269
+    ],
+    [
+      "P3450",
+      30751
+    ],
+    [
+      "P131",
+      28725
+    ],
+    [
+      "P102",
+      22859
+    ],
+    [
+      "P118",
+      20710
+    ],
+    [
+      "P5138",
+      18530
+    ],
+    [
+      "P57",
+      18396
+    ],
+    [
+      "P17",
+      17880
+    ]
+  ],
+  "wiki": "enwiki",
+  "wikidata_snapshot": "wikidata-20261123-all.json"
+}
