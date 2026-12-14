@@ -11,7 +11,7 @@
 \usepackage{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,fit,positioning}
 \usepackage{todonotes}
 \usepackage[hidelinks]{hyperref}
 % BEGIN embedded Miami screenshot for single-source previews
@@ -1077,7 +1077,7 @@ CBCC26F8CBEE134E6137C65F709A5296287309BE32FB84D3984DF197DC2694A58A1CC26F8CBEE134
 
 \begin{abstract}
 % Evidence E10--E15, E17
-Semantic table interpretation links table cells, columns, and relationships to a knowledge graph. Wikipedia offers tables at scale, but a link in a cell can point to a broader topic than the displayed mention, and an absent article has a different evidential status from an unresolved match. \mammotabalpha{} pairs an English Wikipedia corpus with an offline annotation pipeline backed by local Wikipedia and Wikidata snapshots. The corpus contains 1,716,862 tables and 169,912,594 body cells. Its annotations include 43,989,461 cell assignments to Wikidata items, 1,943,239 column assignments to Wikidata classes, and 551,034 directed column-pair assignments to Wikidata properties. The cell export distinguishes an absent Wikipedia link target (\nil) from other selected cells with no assignment (\unknown). Whole-archive checks reconciled annotations with the exported tables and checked \nil{} titles against two published title lists. Exploratory case reviews by Codex flagged potential errors involving broad link targets and column types. Recomputed property votes showed that a majority of eligible entity pairs can occur in few rows. The accompanying metadata retain the evidence for tracing these cases. Establishing semantic correctness requires an independent human evaluation.
+Semantic table interpretation links table cells, columns, and relationships to a knowledge graph. Wikipedia offers tables at scale, but a link in a cell can point to a broader topic than the displayed mention, and an absent article has a different evidential status from an unresolved match. \mammotabalpha{} pairs an English Wikipedia corpus with an offline annotation pipeline backed by local Wikipedia and Wikidata snapshots. The corpus contains 1,716,862 tables and 169,912,594 body cells. Its annotations include 43,989,461 cell assignments to Wikidata items, 1,943,239 column assignments to Wikidata classes, and 551,034 directed column-pair assignments to Wikidata properties. The cell export distinguishes an absent Wikipedia link target (\nil) from other selected cells with no assignment (\unknown). Whole-archive checks reconciled annotations with the exported tables and checked \nil{} titles against two published title lists. Exploratory case reviews by Codex flagged potential errors involving broad link targets and column types. All 728 directed property assignments in a targeted audit had majority support among distinct eligible entity pairs. For 255 of them (35.0\%), the supporting pairs appeared in fewer than half of the table's body rows. The accompanying metadata retain the evidence for tracing these cases. Establishing semantic correctness requires an independent human evaluation.
 \end{abstract}
 
 \section{Introduction}
@@ -1415,17 +1415,17 @@ MammoTab~25 used LamAPI to map Wikipedia pages to Wikidata and retrieve predicat
   \path[pipeline panel] (0,150) rectangle (306,271);
   \node[pipeline title] at (11,163) {Filter columns, then rows};
   \node[pipeline detail] at (11,175) {Clear selected navigation links for scores, match sides, and placements.};
-  \node[pipeline detail] at (11,193) {\pipelineheading{Drop columns}\\
+  \node[pipeline detail] (dropcols) at (11,191) {\pipelineheading{Drop columns}\\
     Constant or $>50\%$ empty.\\
-    Wikidata ID-only or file, help,\\
+    Wikidata IDs only, or file, help,\\
     or project-page markers.};
-  \node[pipeline detail] at (159,193) {\pipelineheading{Drop body rows}\\
-    $>50\%$ empty, identical text in\\
-    all cells with at most one linked\\
-    title, or $\geq2$ unlinked cells\\
-    containing \texttt{total}.};
-  \node[pipeline detail] at (11,240) {\pipelineheading{Link threshold at extraction and after filtering}\\
-    At least 3 retained links in one body column.};
+  \node[pipeline detail] (droprows) at (159,191) {\pipelineheading{Drop body rows}\\
+    $>50\%$ empty, repeated text with\\
+    at most one linked title, or $\geq2$\\
+    unlinked cells containing \texttt{total}.};
+  \node[fit=(dropcols)(droprows),inner sep=0pt] (droprules) {};
+  \node[pipeline detail] at ([yshift=-12pt]droprules.south west) {%
+    \pipelineheading{At extraction and after filtering}\enspace $\geq 3$ links in one body column.};
   \draw[pipeline arrow] (153,137) -- (153,150);
 
   \path[pipeline panel] (0,286) rectangle (444,375);
@@ -1473,7 +1473,11 @@ MammoTab~25 used LamAPI to map Wikipedia pages to Wikidata and retrieve predicat
 
 \subsection{Snapshots and indexing}
 
-The export uses 19 Extensible Markup Language (XML) shards from the Wikimedia current-content snapshot for English Wikipedia dated 1 November 2026\footnote{Wikimedia current-content exports. \url{https://dumps.wikimedia.org/other/mediawiki_content_current/} (accessed 3 December 2026).} and the Wikidata JSON dump dated 23 November 2026.\footnote{Wikidata JSON dump used in the export. \url{https://dumps.wikimedia.org/wikidatawiki/entities/20261123/wikidata-20261123-all.json.bz2} (accessed 4 December 2026).\newline Wikidata database download documentation. \url{https://www.wikidata.org/wiki/Wikidata:Database_download} (accessed 3 December 2026).} The English Wikipedia inputs were treated as complete for the article namespace. A SQLite index built from Wikidata stores edition-specific sitelinks, labels, aliases, instance-of statements (\texttt{P31}), subclass-of statements (\texttt{P279}), and directed item-to-item statements. Statements are indexed at the highest non-deprecated rank available for each subject and property. The Wikipedia title and redirect catalog is assembled across all input shards before extraction, so links can be resolved across shard boundaries.
+The export uses 19 Extensible Markup Language (XML) files, or shards, from the English Wikipedia snapshot of 1 November 2026 and the Wikidata JSON dump of 23 November 2026.\footnote{Wikidata JSON dump used in the export. \url{https://dumps.wikimedia.org/wikidatawiki/entities/20261123/wikidata-20261123-all.json.bz2} (accessed 4 December 2026).\newline Wikidata database download documentation. \url{https://www.wikidata.org/wiki/Wikidata:Database_download} (accessed 3 December 2026).}
+
+Wikimedia lists 19 shards for this edition and date, with a SHA-256 checksum for each file.\footnote{Wikimedia, English Wikipedia current-content export, 1 November 2026. \url{https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS} (accessed 14 December 2026).} The input protocol requires the operator to match the local filenames and checksums to this list before declaring the article namespace complete with \texttt{--complete-wiki}. The alpha manifest records the input filenames and the completeness declaration. The parser checks the edition where specified in the XML and builds a single catalog of titles and redirects across all shards. The declaration allows an absent article title to qualify for \nil{}. Section~\ref{sec:evaluation} reports a separate check of these titles against two published lists.
+
+The local SQLite index stores Wikidata sitelinks for the selected edition, labels, aliases, instance-of statements (\texttt{P31}), subclass-of statements (\texttt{P279}), and directed item-to-item statements. Statements are indexed at the highest non-deprecated rank available for each subject and property.
 
 \subsection{Table extraction and cleaning}
 \label{sec:table-cleaning}
@@ -1490,12 +1494,14 @@ We follow the Miami sports table introduced in Table~\ref{tab:example} from extr
 \end{minipage}\par\addvspace{6pt}
 
 \paragraph{Parsing the source table.}
-The extractor selects \texttt{wikitable} blocks from non-redirect articles in the main namespace. A table must contain a wikilink or a supported template that can supply one. The parser expands row and column spans, pads shorter rows to the common width, and separates the initial block of column headers from the body. Stubs scoped to a row or row group are treated as body cells. Each record retains the source page identifier and the caption when present. The configured limits are 10,000 extracted rows, 1,000 columns, and 200 header rows. Empty and header-only tables are discarded.
+The extractor selects \texttt{wikitable} blocks from non-redirect articles in the main namespace. A table must contain a wikilink or a supported template that can supply one. The parser expands row and column spans and identifies the initial block of column headers. Stubs scoped to a row or row group count as body cells. The extractor discards the entire table if the expanded grid exceeds 10,000 rows including headers, 1,000 columns, or 200 header rows. It also discards empty and header-only tables. For retained tables, it pads shorter rows to the common width and records the source page identifier and any caption.
 
 The Miami parser separates one header row from five body rows across six columns and records the source caption. The examples below use zero-based body row and column indices.
 
 \paragraph{Cell text normalization.}
-The extractor drops citations, note templates, and explicitly hidden spans before normalizing the displayed cell text. Line breaks become spaces. Hypertext Markup Language (HTML) and wiki formatting are stripped while rendered text is retained. The cleaner recovers the numeric payload of \texttt{formatnum}, normalizes artifacts such as non-breaking spaces and en dashes, and removes daggers, leftover empty markup, quotation marks, and leading and trailing spaces. Selected display templates preserve their visible arguments, including \texttt{nowrap}, \texttt{nobreak}, explicit-display \texttt{sort}, and whole-cell \texttt{small}. In English tables, \texttt{sortname} preserves the displayed name and honors its explicit link options, while abbreviation templates preserve the short form shown in a header.
+The extractor replaces line breaks with spaces and uses \texttt{wikitextparser} to locate tags and templates in each cell. It removes citations, note templates, and explicitly hidden spans, then recursively parses the visible arguments of supported display templates. For example, it keeps the first argument of \texttt{nowrap} and \texttt{nobreak}, the second (display) argument of \texttt{sort}, and the contents of \texttt{small} when it occupies the whole cell. In English tables, \texttt{sortname} preserves the displayed name and honors its explicit link options, while abbreviation templates preserve the short form shown in a header.
+
+Beautiful Soup replaces HTML \texttt{<br>} tags with spaces and extracts the text inside the remaining tags. A regular expression extracts the numeric argument of \texttt{formatnum} before \texttt{wikitextparser} converts the remaining wiki markup to plain text. The cleaner then uses regular expressions to remove residual markup and literal replacements to normalize non-breaking spaces and en dashes, remove daggers and quotation marks, and clear empty delimiters. Finally, it trims leading and trailing whitespace.
 
 \begin{mammomiamioutput}{Miami output from text normalization}
 The cleaner strips ten reference tags. The Dolphins row shows the year and championship text after citation removal.\par\smallskip\noindent
@@ -1538,7 +1544,9 @@ Of the 32 source wikilinks outside references, 21 supply a retained cell link. A
 \end{mammomiamioutput}
 
 \paragraph{Column and row filtering.}
-The filter drops columns that are constant, more than half empty, contain file, help, or project-page markers, or contain only Wikidata item identifiers in their populated cells. A blank, a hyphen, or the literal \texttt{None} counts as empty. In the retained columns, the filter drops body rows that are more than half empty or have at least two unlinked cells containing the substring \emph{total}. It also drops rows with at least two remaining cells if they all display the same text after trimming and link to at most one distinct article title. Before CEA, the pipeline also removes rows with a directly linked Wikidata item identifier. The same row and column selections apply to text, links, headers, and associated evidence.
+The filter drops a column if every body cell has the same normalized text, even when the links differ. This rule favors columns whose values distinguish rows, at the cost of losing some context. For example, a country repeated in every row can help disambiguate cities that share a name. The filter also drops columns that are more than half empty, contain file, help, or project-page markers, or contain only Wikidata item identifiers in their populated cells. A blank, a hyphen, or the literal \texttt{None} counts as empty.
+
+In the retained columns, the filter drops body rows that are more than half empty or have at least two unlinked cells containing the substring \emph{total}. It also drops rows with at least two remaining cells if they all display the same text after trimming and link to at most one distinct article title. Before CEA, the pipeline also removes rows with a directly linked Wikidata item identifier. The same row and column selections apply to text, links, headers, and associated evidence.
 
 At extraction and again after filtering, at least one body column must contain three or more retained links. After CEA, at least one body column must contain three or more cells labeled with a Wikidata item or \nil. These checks favor tables with usable link evidence.
 
@@ -1609,7 +1617,24 @@ The threshold approaches the 60\% coverage level that MammoTab~25 used for large
 
 Repeated entities can inflate row coverage. Where there are duplicates among at least three distinct linked items, an eligible class also needs support from at least half the distinct items. Exported candidates must exist in the index. The cell metadata retain the original type evidence, which may include additional classes.
 
-The documented implementation at commit \texttt{6ce67e5} first considers classes observed directly in a cell's type evidence. Among eligible direct classes, it maximizes row coverage, then the number of distinct transitive ancestors, and breaks remaining ties in favor of the smaller numeric QID. If all eligible classes are inherited, it ranks by ancestor count first, then coverage, then numeric QID. A unique most-specific eligible descendant can replace the selected class if it retains support from every cell that supported the original class.
+\paragraph{Choosing among eligible classes.}
+The implementation at commit \texttt{6ce67e5} treats a class as direct if at least one cell supplies it through \texttt{P31}. A class reached only through \texttt{P279} is inherited. The selector first considers eligible direct classes, ranking them by row coverage and then by the number of distinct ancestors. If only inherited classes qualify, it ranks them by ancestor count and then by row coverage. Both rankings favor the smaller numeric QID in a remaining tie. The ancestor count follows the full subclass hierarchy, whereas the three-step limit applies to cell votes.
+
+\begin{mammomiamioutput}{Illustrative CTA ranking for a five-row column}
+Suppose classes $A$ and $B$ have two and six distinct ancestors, respectively, and neither is a subclass of the other. Both meet the four-row threshold. Each line shows a separate case.\par\smallskip\noindent
+\begin{tabularx}{\linewidth}{@{}L{0.25\linewidth} c c Y@{}}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Evidence} & \tableheading{Rows for $A$} & \tableheading{Rows for $B$} & \tableheading{Selection and reason} \\
+\midrule
+Both direct & 5/5 & 4/5 & $A$ covers more rows. \\
+Both direct & 4/5 & 4/5 & $B$ has more ancestors at equal coverage. \\
+Both inherited & 5/5 & 4/5 & $B$ has more ancestors, the first criterion for inherited classes. \\
+\bottomrule
+\end{tabularx}
+\end{mammomiamioutput}
+
+The selector can refine its choice if a single most specific eligible subclass preserves every supporting cell. Suppose five items are directly typed as \emph{soccer team} and a sixth only as \emph{sports team}. All six support \emph{sports team}, since every soccer team is a sports team. Both classes clear the 70\% threshold for six rows. The selector retains \emph{sports team} because choosing \emph{soccer team} would lose the sixth row.
 
 If the full-column rule yields no class, the selector can drop rows whose entity field is empty and whose cell text is a recognized missing-value marker, then recompute the threshold. It accepts a sparse-column candidate only when at least three distinct items support it and each is among the indexed label or alias matches for its respective cell text, which must contain a letter. In literal year columns, recognized links to annual events are excluded from voting. The pipeline can use role-specific evidence, including occupation statements (\texttt{P106}) in actor columns, language statements (\texttt{P364}) for linked films, and composer statements (\texttt{P86}) in film credits. The export records the basis for these assignments. If the rules establish no eligible class, the CTA label is \unknown.
 
@@ -1632,9 +1657,12 @@ Professional sports league\newline\mammowikidataid{Q15991290} & Stadium\newline\
 
 MammoTab~25 selected the most frequent predicate among the retrieved relations \citep[Sec.~4.2]{Cremaschi2026MammoTab25}. For each pair of columns, the pipeline collects the distinct ordered pairs of Wikidata identifiers seen together in body rows. It excludes cell assignments that would reuse property-derived evidence to supply the entities for a CPA vote. Each eligible pair contributes one vote per directly asserted property in the direction being evaluated. A pair with no claim for a given property still counts in the denominator.
 
-Under the baseline rule, a direction must have at least two eligible pairs. Among $m$ eligible pairs, a property needs more than $m/2$ votes and a unique lead. For five pairs, a property with two votes can rank first, while the majority rule requires at least three. Several properties can hold for the same pair, so two properties can tie even above the majority threshold. The baseline abstains on such ties. Rules based on column roles can veto a candidate when the headers or table context contradict its interpretation. For example, a Wikidata birthplace statement can connect a person to a place that the table identifies as a constituency.
+Under the baseline rule, a direction must have at least two eligible pairs. Among $m$ eligible pairs, a property needs more than $m/2$ votes and a unique lead. With five pairs, the selector accepts a property with three votes if every other property has at most two. Because the same pair can support several properties, two properties can each receive three votes. The baseline abstains in that case. Rules based on column roles can veto a candidate when the headers or table context contradict its interpretation. For example, a Wikidata birthplace statement can connect a person to a place that the table identifies as a constituency.
 
-The implementation at commit \texttt{6ce67e5} includes a role-specific exception. In an English Wikipedia Olympic summary, the title and headers can identify the direction from event to gold medalist. If \emph{participant} (\texttt{P710}) and \emph{winner} (\texttt{P1346}) are the only properties supported by every eligible pair, the selector chooses \texttt{P1346}. The two-pair minimum and contextual checks still apply. The frequency of this exception in the analyzed archive remains undetermined.
+\paragraph{Resolving a tie in Olympic results.}
+The implementation at commit \texttt{6ce67e5} recognizes a narrow exception in English Wikipedia's chronological summaries of the Summer and Winter Olympics. Consider a table headed \emph{Event} and \emph{Gold medalist(s)} in an article titled \emph{Chronological summary of the 2018 Winter Olympics}. Suppose each of two distinct event--athlete pairs supports both \emph{participant} (\texttt{P710}) and \emph{winner} (\texttt{P1346}). Both properties receive two votes. The gold medal heading identifies which participant won, so the selector assigns \texttt{P1346} in the event-to-athlete direction.
+
+The exception requires at least two eligible pairs and unanimous support for exactly these two properties. A generic \emph{Competitor(s)} heading, a third property tied for first place, or a third pair supporting neither property would each leave the example unresolved. Contextual checks still apply. The frequency of this exception in the analyzed archive remains undetermined.
 
 The vote uses item-to-item edges at the indexed ranks. The index omits statement qualifiers, including start and end times. For a table about a particular season or event, semantic verification therefore also requires checking that the statement applies to the period represented by the row.
 
@@ -1679,7 +1707,9 @@ Venue (4) $\to$ Sport (1) & \mammowikidataid[Property:]{P641} & sport \\
 % Evidence E10, E11, E16, E25, E26
 The \mammotabalpha{} manifest records source-cell repairs for 787 tables. The repair input replaces 775 prepared tables and recovers 12 tables at this stage. These repairs compare the prepared cells with the original wikitext to recover text and links from damaged parses, including cells with file markup. For example, an Italian election table's party cell was parsed as \texttt{DC]]}. The repair recovered the label \texttt{DC} and the authored link to Christian Democracy. Four tables have supplementary source records for operations such as realigning rows and retaining party columns. The manifest identifies the repair input by a 256-bit Secure Hash Algorithm (SHA-256) digest.
 
-The archive also records a targeted reannotation of 233 Wikipedia pages. First, disagreement between the XML and published title lists placed 87 titles on a conflict list, affecting 189 pages. In the retained tables, 330 cells previously labeled \nil{} became unresolved. Second, links from displayed groups or rounds to broader competitions were reconciled on 44 pages. For example, a \emph{Top 16} progress cell linked to a section of the 2007--08 ULEB Cup article. Its original label identified the cup itself, and the corrected label is \unknown. The replay changed 171 retained cell assignments in the phase correction and superseded another 103 in excluded tables. In total, 1,396 of the 1,432 original tables on the affected pages were retained after rerunning the annotation and export rules. The retained tables' displayed cells and source-link matrices were verified against the originals.
+The archive also records a targeted reannotation of 233 Wikipedia pages. First, disagreement between the XML and published title lists placed 87 titles on a conflict list, affecting 189 pages. In the retained tables, 330 cells previously labeled \nil{} became unresolved. Second, links from displayed groups or rounds to broader competitions were reconciled on 44 pages. For example, a \emph{Top 16} progress cell linked to a section of the 2007--08 ULEB Cup article. Its original label identified the cup itself, and the corrected label is \unknown.
+
+Reapplying the export rules retained 1,396 of the 1,432 original tables on these pages and excluded 36 from the final archive. The threshold remained three cells assigned an item or \nil{} in a single body column. A cell reclassified as unresolved ceased to count even when its source link was preserved. For example, if the only qualifying column fell from three such cells to two, the whole table became ineligible. The competition correction changed 171 assignments in retained tables. A further 103 affected assignments belonged to excluded tables. The displayed cells and source-link matrices of the 1,396 retained tables were verified against the originals.
 
 \section{Dataset format and profile}
 \label{sec:dataset}
@@ -1868,9 +1898,11 @@ The audit documentation identifies Codex, the kinds of evidence examined, and th
 \end{table}
 
 \paragraph{CEA and referent identity.}
-The sample included cases resolved through direct links, redirects, section links, or information from the row. It also included cases where the displayed text and the link target could indicate different entities. To assess whether the assigned QID identified the entity mentioned in the cell, Codex compared the text and table context with the linked article or section, Wikidata evidence, and, in some cases, relevant external sources.
+The sample included cases resolved through direct links, redirects, section links, or information from the row. It also included cases where the displayed text and the link target could indicate different entities. Codex compared the cell text and table context with the linked article or section and the assigned Wikidata item. Some cases also involved external sources. These can resolve ambiguities when the linked article describes a broader topic than the cell mention.
 
-For \emph{Port Colborne Airport}, Codex used a linked section of a list of Ontario airports to identify the airport (\texttt{Q3915116})\footnote{Wikidata item for Port Colborne Airport. \url{https://www.wikidata.org/wiki/Q3915116} (accessed 7 December 2026).} as the referent. For \emph{Aqualand Moravia} (target \texttt{enwiki-159095-4,4,1}), the cell text referred to the water park, and the exported QID (\texttt{Q965616}) identified the municipality of Pasohl\'avky.\footnote{Wikidata item for the municipality of Pasohl\'avky. \url{https://www.wikidata.org/wiki/Q965616} (accessed 7 December 2026).} Codex flagged the discrepancy as a possible assignment error. The audit records examples of discrepancies and does not provide an exhaustive tally of outcomes across the 77 cells.
+For \emph{Port Colborne Airport}, Codex used a linked section of a list of Ontario airports to identify the airport (\texttt{Q3915116})\footnote{Wikidata item for Port Colborne Airport. \url{https://www.wikidata.org/wiki/Q3915116} (accessed 7 December 2026).} as the referent.
+
+For \emph{Aqualand Moravia} (target \texttt{enwiki-159095-4,4,1}), the link led to the attractions section of the article on Pasohl\'avky. The cell named the water park, and the exported QID (\texttt{Q965616}) identified the municipality.\footnote{Wikidata item for the municipality of Pasohl\'avky. \url{https://www.wikidata.org/wiki/Q965616} (accessed 7 December 2026).} Codex flagged the discrepancy as a possible assignment error. A follow-up check after offline generation confirmed that the park's official website lists Pasohl\'avky as its location.\footnote{Aqualand Moravia, \emph{Contact}, under \emph{Address}. \url{https://www.aqualand-moravia.cz/en/kontakty} (accessed 14 December 2026).} The audit reports individual discrepancies without an exhaustive tally for the 77 cells.
 
 \paragraph{\nil{} link targets and possible referents.}
 The script selected 14 cells with apparently absent target titles, 6 with markup in the link, 10 with sitelinks that appeared later, and 13 with exact lexical matches to Wikidata candidates. Across the 43 cells, it derived 44 distinct normalized titles from the original link targets and the targets obtained by expanding the markup. It checked that each title was absent from the release catalog and both Wikipedia lists.
@@ -1879,6 +1911,8 @@ Codex examined possible referents independently of the title check. For the athl
 
 \paragraph{CTA and class suitability.}
 The script selected one column per page. The sample included 14 columns with broad classes, 14 with specific classes, 14 with types derived from properties associated with the column's role, 30 with little usable evidence, and 12 labeled \unknown{}.
+
+Specificity is relative to the other classes that could describe a column. A subclass restricts membership to a subset of the broader class. For example, in the Miami \emph{Club} column (Table~\ref{tab:example}), \emph{sports team} covers all five clubs. The more specific class \emph{soccer team} describes only Inter Miami CF.
 
 Codex compared the column header, displayed values, resolved entities, and candidate classes. It judged a class to be supported if its type and level of specificity fit the column values, incorrect if they were incompatible with the values or the column's role, and ambiguous if several interpretations remained plausible. For \unknown{} labels, it distinguished justified abstentions and ambiguous cases from coverage gaps, where the values suggested a consistent type but too few cells had been resolved to assign it automatically. For example, Codex flagged a possible error in the type assigned to a column of groups and rounds based on links to entire editions of a competition. The available results give overall outcome counts for assigned classes and abstentions. Outcome counts within the finer case categories remain to be reported.
 
