@@ -1,0 +1,150 @@
+{
+  "masks": [
+    {
+      "branch": "person",
+      "matches": 0,
+      "misses": 68,
+      "predictions": 68,
+      "split": "validation",
+      "title_kind": "alias"
+    },
+    {
+      "branch": "person",
+      "matches": 112287,
+      "misses": 0,
+      "predictions": 112287,
+      "split": "validation",
+      "title_kind": "canonical"
+    },
+    {
+      "branch": "person",
+      "matches": 63,
+      "misses": 22,
+      "predictions": 85,
+      "split": "validation",
+      "title_kind": "redirect"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 0,
+      "misses": 273,
+      "predictions": 273,
+      "split": "validation",
+      "title_kind": "alias"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 527269,
+      "misses": 0,
+      "predictions": 527269,
+      "split": "validation",
+      "title_kind": "canonical"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 153,
+      "misses": 29,
+      "predictions": 182,
+      "split": "validation",
+      "title_kind": "redirect"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 0,
+      "misses": 4,
+      "predictions": 4,
+      "split": "validation",
+      "title_kind": "redirect_title"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 8,
+      "misses": 2,
+      "predictions": 10,
+      "split": "validation",
+      "title_kind": "section"
+    },
+    {
+      "branch": "person",
+      "matches": 61,
+      "misses": 0,
+      "predictions": 61,
+      "split": "validation_reviewed_pages",
+      "title_kind": "canonical"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 451,
+      "misses": 0,
+      "predictions": 451,
+      "split": "validation_reviewed_pages",
+      "title_kind": "canonical"
+    },
+    {
+      "branch": "person",
+      "matches": 0,
+      "misses": 68,
+      "predictions": 68,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "alias"
+    },
+    {
+      "branch": "person",
+      "matches": 112226,
+      "misses": 0,
+      "predictions": 112226,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "canonical"
+    },
+    {
+      "branch": "person",
+      "matches": 63,
+      "misses": 22,
+      "predictions": 85,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "redirect"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 0,
+      "misses": 273,
+      "predictions": 273,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "alias"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 526818,
+      "misses": 0,
+      "predictions": 526818,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "canonical"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 153,
+      "misses": 29,
+      "predictions": 182,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "redirect"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 0,
+      "misses": 4,
+      "predictions": 4,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "redirect_title"
+    },
+    {
+      "branch": "two_canonical",
+      "matches": 8,
+      "misses": 2,
+      "predictions": 10,
+      "split": "validation_without_reviewed_pages",
+      "title_kind": "section"
+    }
+  ],
+  "pages": 11,
+  "sha256": "fb79e9c97b4be9ade296c6e3cf34391235d18107ba9dbfdc6d0383a22f70c1f5"
+}

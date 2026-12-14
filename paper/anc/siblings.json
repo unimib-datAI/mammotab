@@ -1,0 +1,28 @@
+{
+  "held_out_pages": 154430,
+  "held_out_tables": 344707,
+  "recipient_pages": 6683,
+  "recipient_tables": 8056,
+  "recipients": 52113,
+  "same_header": {
+    "all_agree": 9046,
+    "all_disagree": 2,
+    "eligible": 50177,
+    "mixed": 55,
+    "no_usable_header": 1936,
+    "no_witness": 41074,
+    "total": 52113,
+    "witnessed": 9103
+  },
+  "source": "mammotab_dataset_en_2026-11-01-corrected.zip",
+  "text_only": {
+    "all_agree": 13786,
+    "all_disagree": 4,
+    "eligible": 52113,
+    "mixed": 67,
+    "no_usable_header": 0,
+    "no_witness": 38256,
+    "total": 52113,
+    "witnessed": 13857
+  }
+}

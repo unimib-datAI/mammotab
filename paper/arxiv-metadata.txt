@@ -1,0 +1,11 @@
+Title
+Tracing Semantic Table Annotations at Scale with MammoTab 2026
+
+Authors
+Marco Cremaschi
+
+Abstract
+Wikipedia tables often link only some occurrences of a name. We examine when an unlinked occurrence can inherit a Wikidata item and how much evidence readers can recover for column annotations. Across 1,716,682 English Wikipedia tables in MammoTab 2026, a rule that requires agreement among exact article titles assigns items to 270,466 unlinked cells. We inspect repeated mentions by masking all adjacent occurrences of each linked name in turn. On the validation pages, 99.938% of 640,178 predictions match the archived item. However, 639,556 predictions share the exact title of the hidden link, without a redirect or section fragment. Among the remaining 622, agreement falls to 36.01%. Both page partitions informed targeted corrections. These comparisons measure internal consistency and leave accuracy on unlinked cells open. We also trace the evidence for 1,942,213 assigned column types and 534,380 directed properties. In 7.02% of typed columns, no stored cell type directly matches the selected class. For 27.26% of property assignments, fewer than half of the rows contain an eligible entity pair. Requiring such pairs in at least half the rows retains 455 of 526 properties. Evidence requirements therefore change which labels a benchmark can evaluate.
+
+Comments
+13 pages, 2 figures, 4 tables. Includes aggregate counts and Python verification scripts.

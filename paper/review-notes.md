@@ -1,114 +1,147 @@
-# MammoTab 2026 (v3.0 alpha) author review notes
+# MammoTab 2026 reproducibility record
 
-This evidence index accompanies the LaTeX draft. The local checks establish traceability to the listed sources and the checksum-addressed archive. Author verification of the scientific claims and declarations is pending. The manuscript designates the analyzed archive as MammoTab 2026 (v3.0 alpha). The archive manifest retains its recorded `3.0.0` generator version.
+All reported analyses use the corrected English archive. Its SHA-256 digest
+and that of the archived input are in the [replay report](anc/report.json).
+The software license covers the code. A public dataset identifier and the
+redistribution terms for this particular archive remain unverified.
 
-Marco Cremaschi is the sole author of this draft. The affiliation follows the English wording of the MammoTab 25 paper and the department listed in his [university profile](https://en.unimib.it/marco-cremaschi).
+## Evidence and scope
 
-## Evidence index
-
-| ID | Source and locator | Draft claims |
+| ID | Evidence | What it establishes |
 | --- | --- | --- |
-| E01 | [Marzocchi et al., MammoTab](https://ceur-ws.org/Vol-3320/paper3.pdf), §§3–4 and Tables 2–3 | Original resource, wholly linked cells, red-link NIL, the historical CTA coverage rule, and the MTab evaluation on a 5,000-table sample without NIL mentions. |
-| E02 | [MammoTab 22 archival record](https://zenodo.org/records/7014472), version 1.0, description | The deposit lists 980,254 tables, CEA and CTA, and Wikidata snapshot `20220708`. |
-| E03 | Attached version of record of [Cremaschi et al., MammoTab 25](https://link.springer.com/chapter/10.1007/978-3-032-09530-5_8). §§2–3 and Table 2 cover tasks and challenges. §§4–4.2 (pp. 138–143) cover annotation standards, the Wikidata snapshot, and the LamAPI workflow. §5 and Table 4 (pp. 143–145) cover the model evaluation. §6 (p. 146) records open challenges. | The revision follows the earlier progression from a worked example to the resource profile, implementation, and challenge-oriented evaluation. It attributes the 870-table, 84,907-cell evaluation and the 47% best NIL accuracy to MammoTab 25. The reference uses Springer's 2026 citation year for the ISWC 2025 chapter. |
-| E04 | [MammoTab 25 archival record](https://zenodo.org/records/16562700), version 1, description | The released dataset lists 838,930 tables and CEA, CTA, and CPA. |
-| E06 | [Results of SemTab 2025](https://ceur-ws.org/Vol-4144/om2025-SemTab-paper0.pdf), §2.1 | The MammoTab track used a subset and accepted NIL predictions in CEA. |
-| E07 | [Wikidata paper](https://doi.org/10.1145/2629489) and the official [Wikidata](https://www.wikidata.org/wiki/Wikidata:Database_download) and [Wikimedia](https://dumps.wikimedia.org/other/mediawiki_content_current/) dump documentation | Knowledge graph and input formats. The exact dates used are established by E10. |
-| E08 | [SemTab 2019 benchmark](https://doi.org/10.1007/978-3-030-49461-2_30), task descriptions and discussion | Task definitions and the importance of recording the knowledge-graph version. |
-| E09 | [SOTAB paper](https://ceur-ws.org/Vol-3320/paper1.pdf), §3 | CPA properties recovered from Web annotations and CTA labels assigned through the Schema.org vocabulary. |
-| E10 | `work/mammotab_dataset_en_2026-11-01-precision.zip`, `manifest.json`, `mammostats_semtab.json`, and the six target and annotation CSVs | Snapshot dates and shard count, configuration, repair manifests, and corpus profile. The archive hash and counts of records by task and label were recomputed from the archive during drafting. |
-| E11 | `work/fresh-enwiki-2026-11-01/release-validation.json`, `counts`, `manifest`, and `NIL_title_lists_checked` | Validation result, distinct annotated items, and the full-archive comparison of 1,682,321 NIL title strings against the two dated title lists. |
-| E12 | `work/fresh-enwiki-2026-11-01/validate_release.py`, `check_manifest`, `verify_table`, `expected_cea`, `check_cta`, `expected_cpa`, `check_title_lists` | Validation procedure and scope of the consistency checks. |
-| E13 | `work/final-cea-nil-holdout-2026-11-01/adjudication.json`, `holdout_cases`, `NIL`, and `CEA`, with the selection procedure in `sample.py` | CEA and NIL case selection, target-title membership, and documented referent mismatches. The report lists example CEA errors. It gives no exhaustive tally of correctness across the 77 assigned cells. |
-| E14 | `work/precision-cta/release-cta-holdout-adjudication.json`, `emitted_CTA`, `UNKNOWN_CTA`, and `adjudications` | Recorded outcomes for 84 selected columns. The examples about competition groups and rounds concern the fixed archive. |
-| E15 | `work/post-release-annotation-audit/cpa-census-and-holdout.json`, `census` and `sample`, with vote replay in `audit_cpa.py` | The property census and the four-stratum replay of 728 CPA records. Vote agreement measures graph-rule consistency. |
-| E16 | `work/fresh-enwiki-2026-11-01/nil-title-repair/ready-assembly.json`, `sha256` and `assembly` | Final archive assembly and checksum, independently confirmed against the sibling `.sha256` file. |
-| E17 | `README.md`, `utilities/dataset_pipeline.py`, `utilities/wikidata_index.py`, `utilities/wikidata_annotations.py`, `utilities/semtab.py`, and `utilities/disambiguation.py` | Pipeline architecture, annotation and export rules, and optional GGUF. The frozen manifest and validator govern release-specific claims. |
-| E18 | Repository history at `1c9dedb`, `mammotab_wikidata.py` and `mammotab_cpa.py`, and the [LamAPI paper](https://ceur-ws.org/Vol-3324/om2022_LTpaper3.pdf) | Earlier retrieval through LamAPI. The matching software revision for the exact alpha archive remains to be established. |
-| E19 | [Scientific Agent Skills](https://arxiv.org/abs/2609.00065) and the drafting record | Citation for the writing and reference-checking skills. The draft states the assistance actually used to prepare the manuscript. |
-| E20 | Frozen archive `tables/enwiki-53846-7.csv`, `json/enwiki-53846-7.json`, task CSVs, and read-only index `work/wikidata-20261123-enwiki.sqlite`. For the two CPA examples, see the `tables` records for `enwiki-53846-7` and `enwiki-218029-1` in the E15 audit. | Miami was selected from compact examples in the CPA audit for its short cells, three class assignments, source redirect, and reciprocal properties with different support. The TikZ table shows all 15 CEA assignments, four CTA outputs, and four CPA assignments for the displayed columns. The year column (2) has no CEA targets and CTA `UNKNOWN`. The championship column (5) has four CEA targets labeled `UNKNOWN` and one assigned item. The XCOM `P178` example illustrates eligible-pair support with low row coverage. |
-| E21 | [Cutrona et al., Tough Tables](https://doi.org/10.1007/978-3-030-62466-8_21), abstract and annotation methodology | Manually curated difficult entity-linking cases. |
-| E22 | [Deng et al., TURL](https://www.vldb.org/pvldb/vol14/p307-deng.pdf), §§6.2–6.3 | Freebase column type and relation labels for a Wikipedia-table benchmark. |
-| E23 | [Mazurek et al., Wikary](https://ceur-ws.org/Vol-3320/paper2.pdf), §§1–3 | Matching Wikipedia rows to qualified Wikidata statements. |
-| E24 | `utilities/extraction.py` (`extract_tables`, `_parse_cell`, `_cell_link`), `utilities/utils.py` (`clean_cell`), `utilities/tables.py` (`filter_table`, `project_table`, navigation filters), `utilities/wikitext_cell_values.py`, and `utilities/wikimedia_snapshots.py` (`split_link`, `title_key`) | Extraction limits, header and body handling, normalization, guarded source recovery, row and column filters, and title lookup keys. Follow the offline call path in `utilities/dataset_pipeline.py` and `TableAnnotator.annotate` rather than treating every historical entry in `filtering_rules.md` as an active rule. |
-| E25 | Frozen manifest `source_cell_repairs` and its checksummed `work/fresh-enwiki-2026-11-01/file-cell-repairs.json` input, `consolidate_cell_repairs.py`, `file_cell_repairs.py`, and `campaign-navigation-validation.log` in the same directory | The overlay contains 787 table records, 775 replacements and 12 recoveries before downstream filtering. Four table records carry supplementary proof. The Basilicata and Abruzzo examples recover the authored Christian Democracy link from a malformed `DC]]` cell. Campaign-button filtering is documented by the release replay. |
-| E26 | Frozen manifest `nil_title_reconciliation`, `competition_phase_reconciliation`, and `reannotated_page_groups`, with `work/final-verified-reannotation-2026-11-01/annotation-stream-comparison.json` | 87 disputed titles on 189 pages, 330 retained NIL labels changed to unresolved, 171 retained phase assignments changed to UNKNOWN, and 103 phase assignments in excluded tables. Across 233 pages, 1,396 of 1,432 original tables remained. Source text and link matrices were checked for those replacements. |
-| E27 | `work/precision-cpa/published-cpa-semantic-adjudication.json` (`sample_entry=27`), `published-cpa-semantic-sample-r2.json` (`enwiki-18301347-2`, columns `[2,1]`), [Falkirk match table](https://en.wikipedia.org/w/index.php?oldid=1369372870#Scottish_Premier_League), and [Hibernian's Wikidata item](https://www.wikidata.org/wiki/Q192597#P115) | Example of the difference between the venue of a match and an opponent's home venue. The Wikidata statement for Easter Road is compatible with a single row even though match venues vary across fixtures. |
-| E28 | [Limaye et al.](https://www.cse.iitb.ac.in/~sunita/papers/vldb2010.pdf), §6.1 and Fig. 5. [TableMiner+](https://doi.org/10.3233/SW-160242), §10.1 and Table 3. [T2Dv2 release](https://webdatacommons.org/webtables/goldstandardV2.html) and [Ritze and Bizer](https://doi.org/10.5441/002/edbt.2017.20), §6. [Web table stitching](https://www.vldb.org/pvldb/vol10/p1502-lehmberg.pdf), §2. [WikiGS](https://doi.org/10.1007/978-3-319-68288-4_16), §4.1 and Table 1. | Original label origins, release and subset sizes, row and table mappings, and manually assessed types and relations. |
-| E29 | [SemTab 2019](https://doi.org/10.1007/978-3-030-49461-2_30), Table 2. [SemTab 2020](https://ceur-ws.org/Vol-2775/paper0.pdf), Table 1. [SemTab 2022](https://ceur-ws.org/Vol-3320/paper0.pdf), §2.1.1 and Table 2. [SemTab 2023](https://ceur-ws.org/Vol-3557/paper0.pdf), §2.1 and Table 2. | Round and split scopes, KG, dimensions, and target counts for the listed challenge sets. |
-| E30 | [GitTables](https://doi.org/10.1145/3588710), §§4.1 and 5.3, Tables 2 and 5, and [SemTab targets](https://zenodo.org/records/8124160). [REDTab](https://aclanthology.org/2022.coling-1.203/), §3, and [REDTab-standard files](https://github.com/alexa/alexa-dataset-redtab/tree/main/REDTab-standard). [BiodivTab](https://ceur-ws.org/Vol-3324/om2022_LTpaper4.pdf), Table 7, and [SemTab 2022 deposit](https://zenodo.org/records/7319654). [TSOTSACorpus](https://ceur-ws.org/Vol-3320/paper4.pdf), §2. | Separate GitTables corpus and benchmark populations, REDTab-standard relation records and split counts, BiodivTab targets and exact NIL labels by graph, and food composition corpus content. |
-| E31 | [TURL](https://www.vldb.org/pvldb/vol14/p307-deng.pdf), §§5.1 and 6.2–6.4 and [authors' release](https://github.com/sunlab-osu/TURL). [SOTAB study](https://ceur-ws.org/Vol-3320/paper1.pdf), §1 and Table 2 and [official release](https://webdatacommons.org/structureddata/sotab/). [Wikary](https://ceur-ws.org/Vol-3320/paper2.pdf), Tables 2 and 4. | TURL corpus and task splits, SOTAB's separate CTA and CPA populations, and Wikary's final multilingual n-ary table population. |
-| E32 | [Miami source revision 1381884688, Sports](https://en.wikipedia.org/w/index.php?oldid=1381884688#Sports). `miami-wikipedia-table.jpg` is a browser screenshot cropped to its caption and table. The main-slot wikitext has SHA-256 `52a7bac26501d32f962507b6fe9018c950578734d48937fbd61f3a121b0d5714`. See `utilities/extraction.py` (`extract_tables`, `_parse_cell`, `_cell_link`), `utilities/tables.py` (`filter_table`), and the per-task target and annotation CSVs. | The revision was current throughout 1 November 2026. Replaying extraction and filtering on `enwiki-53846-7` reproduced the caption, header, text, links, cell types, and target columns in the available audited ZIP. The source has ten reference tags and 32 body wikilinks outside references. The 21 retained links have column counts `(5, 5, 0, 5, 5, 1)`. Filtering retains all five body rows and six columns. The CEA export assigns 21 items and four `UNKNOWN` labels across 25 targets, with zero `NIL`. The five literal year cells are outside the targets. CTA emits six labels, including two `UNKNOWN`, and CPA emits six directed property labels. The target and annotation coordinates agree for all three tasks. |
+| E01 | Archive manifest and SHA-256 in the report | English edition, dates, 19 shards, generator 3.0.0, complete namespace setting, no augmentation or local model, recorded repairs and reannotation |
+| E02 | JSON, table CSVs, task files and [replay](../mammotab_replay.py) | All 1,716,682 body CSVs and serialized JSONs match. All six uncompressed task digests match. The replay uses the stored CEA and CTA decisions and reuses CPA labels. |
+| E03 | [Independent checker](anc/check_tasks.py) | All 79,157,828 positions in the three tasks match their targets. Coordinates, distinct IDs, counts and file digests agree. |
+| E04 | [Class counts](anc/cta.tsv), [property counts](anc/cpa.tsv), [analysis](anc/analysis.py) | Results in Tables 2 to 4, Figure 2 and the text. Each subset uses the same fixed label assignments. |
+| E05 | Archived table enwiki-53846-7, original Miami revision 1381884688 cited in Figure 1 | The full five-row table has 25 CEA targets with 21 assignments, four unassigned targets, four assigned classes and six directed properties. Only four columns are shown. Direct class counts in Club, Sport, League and Venue are 0, 1, 5 and 4. |
+| E06 | [SemTab exporter](../utilities/semtab.py), [annotation rules](../utilities/wikidata_annotations.py), [index builder](../utilities/wikidata_index.py) and [pipeline](../utilities/dataset_pipeline.py) | Current generation methods and separation between inference and re-export. The manifest records index schema 1. The current builder writes schema 2. |
+| E07 | Sources keyed in [references.bib](references.bib) | SemTab tasks, Wikipedia entity linking, MammoTab and LamAPI, related datasets, Wikidata and the scientific writing workflow. The related-work comparison uses annotation units and evidence sources. |
+| E08 | Existing author declarations and manuscript title page | Sole author Marco Cremaschi, DISCo, University of Milano-Bicocca. The author reported no funding or competing interests on 3 December 2026. |
+| E09 | [Contextual ledger, evidence and type witnesses](../corrections/) | Release-specific decisions at 122 coordinates across 54 tables. The corrected archive keeps each source link for inspection. |
+| E10 | [Independent comparison](../mammotab_verify.py) and [hidden-link counts](anc/sensitivity.json) | Replay agreement, all changed records, validation results with and without the pages containing reviewed cells. |
 
-## Related resources search and extraction, 3 December 2026
+## What was rerun
 
-The comparison starts from Table 1 of MammoTab 25 and follows citations to the original papers, challenge proceedings, and public releases. Web and literature searches combined “semantic table interpretation” and “benchmark datasets” with exact dataset names and terms such as “target”, “split”, and “Wikidata”. The comparison includes resources with a documented annotation procedure or source of labels and identifiable quantitative units. TSOTSACorpus provides a domain corpus comparator, with content counts from its report. The initial bibliography and the source locators above provide the audit trail for this targeted comparison.
+The [refinement pass](../mammotab_refine.py) applied the ledger and the
+general rules to every input table. It assigned 73 replacement items at
+linked positions and 19 at unlinked positions. The remaining 30 reviewed
+positions have no item. The 270,466 automatic transfers are counted separately.
+Only four CEA targets left the task, all unlinked positions in the Role
+column of enwiki-42383313-3 after its only linked item was withdrawn.
+The review withheld 28 classes and 11 incident property directions.
+Phase checks withheld 368 classes. Role checks excluded 66 P19, 56 P27 and
+933 directions for six further properties. All 40,989 changed JSON records
+match the independently reconstructed changes. The 1,716,682 body CSVs are
+unchanged. The comparison uses a fixed list of expected coordinates for
+the six additional property checks.
 
-- Use the 779-table population reported for T2Dv2 and the 1,000-table sample in the Web table stitching paper. Earlier evaluations can report smaller subsets of these resources.
-- Keep SOTAB's 59,548 CTA and 48,379 CPA populations separate. For GitTables, keep the full corpus, the curated CTA benchmark, and the SemTab 2022 target columns distinct. The types and properties in the last set are labels for CTA targets.
-- Use the published TURL pretraining, validation, and test splits as listed by the authors and label task-specific splits separately. The Wikary count uses the final 31,993 tables across three languages. The Tough Tables count uses the original DBpedia release.
-- Report the target counts from the organizers for SemTab 2019 and the HardTables 2022 splits. The count of distinct labels measures vocabulary breadth and the count of targets measures the number of annotated positions.
+The page split groups tables by article. Review included 82 cells on
+development pages and 40 on validation pages. Of the 640,178 masked
+predictions on validation pages, 639,556 are comparisons with an exact,
+section-free direct title and all of those agree. Agreement on the other
+references is 224 of 622. Excluding the 11 reviewed validation pages
+removes 512 matching predictions, leaving all 398 disagreements. Among
+52,113 automatic transfers on validation pages, the [sibling check](anc/siblings.json)
+finds 9,103 with comparable explicit links under the same heading elsewhere
+on the page. The respective counts for unanimous agreement, mixed evidence
+and complete disagreement are 9,046, 55 and 2.
 
-## Reconciliation
+These retrospective diagnostics measure agreement with recorded links.
+The full dumps, matching SQLite index and repair inputs were unavailable.
+The run did not repeat extraction from XML, resolve titles from scratch,
+rebuild the class hierarchy or recount property votes. The ledger contains
+targeted judgments. A blinded independent review is still required to
+estimate semantic accuracy.
 
-The 4 December 2026 check of Table 3 revisited the source locations in E08–E09 and E21–E23 and E28–E31. The 17 primary papers and the attached MammoTab 25 chapter are in [related-resources-sources](related-resources-sources/). The collection contains 18 publisher versions of record. The final versions of [TableMiner+](https://doi.org/10.3233/SW-160242), [SemTab 2019](https://doi.org/10.1007/978-3-030-49461-2_30), and [Tough Tables](https://doi.org/10.1007/978-3-030-62466-8_21) were checked against their DOI and final page ranges (921–957, 514–530, and 328–343, respectively).
+The [audit summary](anc/audit.json) records 12,769 groups of identical body
+CSVs. A separate direct comparison verified the equality of all 39,778 table
+bodies in these groups. After sorting coordinates and labels within tasks,
+2,065 groups show at least one difference. A total of 4,402 groups include
+both development and validation pages. The two sets overlap in 804 groups.
 
-- The row audit covered 11 early benchmarks, 12 SemTab rounds and challenge sets, 13 task-specific and large-scale releases, and the MammoTab alpha archive. LimayeAll counts 227,046 annotated named-entity cells (TableMiner+ Appendix C, Table 19). WikiGS counts 4,453,329 matches in the label column, at most one per row. Wikary's 750 manually reviewed row matches describe the evaluation sample within the corpus of 31,993 tables.
-- The T2Dv2 row uses the 2017 report and release description's 779 tables, 237 table-class matches, 25,119 row matches, and 618 column-property matches. The [linked archive](https://webdatacommons.org/webtables/extended_instance_goldstandard.tar.gz) (SHA-256 `9c669627e507e21ff8c239c2ad9810ef2ebca7d3b62cb8d86e214860fed29048`) contains 779 table files, 237 class records, 26,106 three-field instance records, and 670 four-field property records plus one short property row. One instance record gives a bare entity name. The table ties all figures to the published report.
-- GitTables §4.1 reports 1,021,143 tables in the full analysis set. Table 5 rounds the number of tables with a semantic Schema.org annotation to 962K. The deposited SemTab test files contain 6,228 DBpedia property, 4,411 Schema.org property, and 1,000 Schema.org class CTA targets. The HardTables 2022 R2 test mean is 5.57 rows.
-- BiodivTab SemTab2022 contains 31,468 Wikidata and 33,405 DBpedia CEA targets. Match the Wikidata target file by `(table, column, row)` to the ground truth by `(table, row, column)`. The joined targets yield 20 Wikidata and 5,143 DBpedia cells labeled solely NIL. The 13 DBpedia targets with NIL as one alternative are excluded from this count. Table 7 of the paper reports 33,405 CEA cells for both graphs, matching both complete ground-truth files. The [2021 deposit](https://zenodo.org/records/5584180) has zero solely NIL labels among the same Wikidata targets. Table 3 uses the 2022 deposit for both graphs, including 614 Wikidata and 569 DBpedia CTA targets.
-- The REDTab-standard files contain 9,149 table JSON files, 4,682 train and 17,554 test annotation records, and 23 relation classes. The 22,236 records cover 22,235 distinct directed pairs in 9,146 tables. One test record duplicates the table, pair, and relation.
-- The MammoTab row refers to the precision archive identified by SHA-256 in the manuscript. The currently available audited archive has the same Wikidata snapshot. Its manifest identifies the precision archive as its predecessor and reconciles the precision table count and directed property count from the two sets of changes. Reading the audited CEA CSV through its CRC check confirms 2,942,156 explicit NIL labels, the same count in the precision validation. The previous validation records the precision item and class assignment counts. A direct recount of those two label categories requires the precision ZIP.
+## Reproduce the results
 
-- The comparison uses the [project edition labels](https://unimib-datai.github.io/mammotab-docs/) for MammoTab 2022 (v1), MammoTab 2024 (v2-alpha), MammoTab 2025 (v2), and MammoTab 2026 (v3). The manuscript identifies the 2026 archive as v3.0 alpha, and the historical papers and dataset records supply the counts.
+Run from the repository root with Python 3.10 or later and the packages in
+requirements.txt. The recorded run used CPython 3.12.16 on macOS arm64.
+Choose unused destinations for the ZIP and result directories. To use
+an existing corrected ZIP, skip the refinement command. ZIP timestamps
+and compression can vary. Always verify uncompressed file digests and
+regenerate the reports together for the exact archive used.
 
-- CEA totals 69,779,274 selected positions. The 43,989,461 item assignments, 2,942,156 NIL labels, and 22,847,657 UNKNOWN labels sum to this total. The corpus contains 169,912,594 body cells.
-- CTA totals 8,964,532 columns. The 1,943,239 selected classes and 7,021,293 UNKNOWN labels sum to this total. The number of columns with any type candidate measures a different outcome.
-- CPA totals 551,034 emitted directed properties over 309,542 tables and 526 distinct properties. The target file enumerates the corresponding assigned pairs.
-- The retained header and caption counts, column role tags, and observed table dimension ranges come from the frozen `mammostats_semtab.json`. Headers and captions are internal table context. The manifest records `external_context=false`. Column role tags are distinct from selected Wikidata classes.
-- The CEA cases in the revised text correspond to E13 holdout case 89 (Port Colborne Airport, `enwiki-2896943-1`, body cell `(31,1)`), case 15 (Aqualand Moravia, `enwiki-159095-4`, `(4,1)`), and case 46 (Mika Muukka, `enwiki-62731565-2`, `(3,1)`). The NIL example is an archive title decision with a plausible candidate reported by the audit.
-- The validation report and local selection scripts support descriptive archive checks and exploratory audits. The audit files do not establish reviewer counts, blinding, or a full adjudication protocol. Attribution and any stronger interpretation require author confirmation.
-- The comparison table uses full corpus table counts. The 3.0 alpha size ratios use 1,716,862 as the numerator and 838,930 or 980,254 as the denominator. The edition-specific annotation rules limit interpretation of raw annotation totals across releases.
-- For MammoTab 22 v1.0, the manuscript attributes 8 July 2022 to its versioned Zenodo deposit. The original paper reports 20 May 2022 in §3 and the [project documentation](https://unimib-datai.github.io/mammotab-docs/) reports 11 May 2022. The original generation metadata would be needed to reconcile the three dates. The MammoTab 25 paper and dataset have distinct DOIs.
+~~~sh
+python -m unittest discover -s tests -v
+input=work/mammotab_dataset_en_2026-11-01-audited.zip
+output=work/mammotab_dataset_en_2026-11-01-corrected.zip
+ledger=corrections/enwiki_20261101.tsv
+python corrections/check_groups.py "$input"
+python mammotab_refine.py "$input" --output "$output" --corrections "$ledger" --workers 5
+python mammotab_replay.py "$output" work/replay --workers 5
+python mammotab_siblings.py "$output" work/siblings.json
+python mammotab_verify.py "$input" "$output" --corrections "$ledger" --out work/checks --report work/replay/report.json --workers 3
+python -m utilities.audit_context "$output" work/context.json
+python mammotab_audit.py "$output" work/audit --context work/context.json --workers 5
+python -m utilities.audit_export work/audit --archive "$output"
+python -m paper.anc.analysis --audit work/audit --replay work/replay --siblings work/siblings.json --verification work/checks/verifica.json --output paper/results.tex
+python paper/anc/check_tasks.py work/replay
+~~~
 
-## Dataset access audit, 4 December 2026
+The analysis command refreshes four JSON files and two TSV files under
+paper/anc. To check the numerical inputs from the published aggregates
+alone, run the following in the paper directory or extracted package.
 
-This check covers the 37 rows in Table 3. It used public repository listings, anonymous HTTP responses, file headers, and archive members where available. Rows are grouped when one release covers several splits or tasks. Checks of large files used bounded reads or inspected member listings.
+~~~sh
+python -I anc/analysis.py --output reproduced.tex
+cmp results.tex reproduced.tex
+~~~
 
-| Table 3 resource | Rows | Access and evidence |
-| --- | ---: | --- |
-| Limaye Wiki_Link, Wiki_Manual, Web_Manual, and Web_Relations | 4 | Public [original annotation archive](https://www.cse.iitb.ac.in/~sunita/data/annotationData.zip), linked under [Datasets on the WWT project page](https://www.cse.iitb.ac.in/~sunita/wwt/#datasets). The ZIP includes all four resource directories. Its README describes incomplete annotation coverage. The linked-table annotation directory has 6,081 XML members, while the paper reports 6,085 tables. |
-| LimayeAll, Limaye200, MusicBrainz, and IMDb | 4 | Public [TableMiner+ author repository](https://github.com/ziqizhang/data/tree/master/webtable%20entity%20linking). The archives `Limaye_complete.tar.gz`, `Limaye200.tar.gz`, `musicbrainz.tar.gz`, both `imdb_raw_part` ZIPs, and `imdb_gs.zip` responded as archives. The repository documents Freebase's shutdown and provides the archived mappings. |
-| T2Dv2 | 1 | Public [Web Data Commons release](https://webdatacommons.org/webtables/goldstandardV2.html). Its archive contains the table files and mappings. See the reconciliation above for the differences between the downloadable files and the reported 2017 statistics. |
-| Web table stitching | 1 | Public [authors' dataset directory](https://github.com/olehmberg/WebTableStitching/tree/master/datasets). `random.tar.gz` provides 1,000 JSON tables and `reference_mappings.tar.gz` includes the 427 sampled table-to-KB property mappings. |
-| WikiGS | 1 | Public [authors' Figshare supplement](https://doi.org/10.6084/m9.figshare.5229847). A range request on the 952,969,261-byte [experiment archive](https://ndownloader.figshare.com/files/8933107) returned gzip data. The supplement documents the Wikipedia gold standard included in the bundle. |
-| SemTab 2019 R1–R4 | 4 | Public [SemTab 2019 deposit cited in the paper](https://zenodo.org/records/3518539). It contains 64, 11,924, 2,161, and 817 CSV tables and all three ground-truth files in each round. The R1 target files cover CEA and CTA. Later rounds also include CPA target files. |
-| SemTab 2020 generated R1–R4 | 4 | Public [SemTab 2020 deposit](https://zenodo.org/records/4282879). The archive contains four table ZIPs and CEA, CTA, and CPA targets and ground truth for each round. |
-| Tough Tables DBpedia edition | 1 | Public [DBpedia v1.0 deposit](https://zenodo.org/records/4246370). `2T.zip` contains 180 tables, CEA and CTA targets, and ground truth. The release log documents corrections relative to the pre-release. |
-| HardTables 2022 R1 and R2 | 2 | Public [versioned SemTab 2022 deposit](https://zenodo.org/records/7416036). Both rounds include validation and test tables and the three ground-truth files. In this deposit, R2 test contains 4,649 CSV tables. The paper reports 4,679. The published annotation totals agree with the files. |
-| WikidataTables 2023 R1 | 1 | Public [Zenodo release](https://zenodo.org/records/8393535) with 500 validation and 9,917 test tables and CEA, CTA, and CPA targets and ground truth for both splits. The [archive linked on the challenge website](https://sem-tab-challenge.github.io/2023/#round-1) has ground truth for validation and target coordinates for test. |
-| TURL corpus and entity linking | 2 | The [authors' download](https://github.com/sunlab-osu/TURL#data) returned HTTP 404. The authors confirm that the original OneDrive access was revoked. No complete public copy of the pretraining and entity-linking splits was verified. |
-| TURL column typing | 1 | Public [Stanford CRFM mirror](https://huggingface.co/datasets/stanford-crfm/helm-scenarios/tree/efa22c81d990c82eb40990077865e8ca7708fae2/turl-column-type-annotation). Anonymous byte-range requests returned the train, development, and test JSON data and the type vocabulary. Equivalence to the bytes of the upstream release remains unverified. |
-| TURL relation extraction | 1 | The [Doduo distribution](https://github.com/megagonlabs/doduo#data-preparation) includes a public processed copy. Its data tarball contains `table_rel_extraction_serialized.pkl`. The original relation-extraction JSON files remain unverified for public access. |
-| SOTAB v1 CTA and CPA | 2 | Public [Web Data Commons SOTAB v1 files](https://webdatacommons.org/structureddata/sotab/#toc8). Checked all six train, validation, and test archives. Each contains tables and its corresponding ground-truth CSV. |
-| GitTables 1M | 1 | Public [GitTables v0.0.6 deposit](https://zenodo.org/records/6517052). A checked ZIP shard contains valid Parquet tables with Schema.org and DBpedia annotation metadata. |
-| GitTables curated CTA | 1 | Public [curated benchmark](https://zenodo.org/records/5706316). The deposit provides a table ZIP, separate targets and ground truth for DBpedia and Schema.org, and label dictionaries. |
-| GitTables SemTab 2022 R3 | 1 | Public [challenge test release](https://zenodo.org/records/8124160). Checked table ZIP and three families of CTA targets and ground truth. |
-| REDTab-standard | 1 | Public [REDTab-standard directory](https://github.com/alexa/alexa-dataset-redtab/tree/main/REDTab-standard). The authors distribute the table JSON files and the train and test relation annotations. |
-| BiodivTab 2022 | 1 | Public [SemTab 2022 deposit](https://zenodo.org/records/7319654). Both graph-specific archives contain tables, targets, and ground truth. |
-| Wikary | 1 | Public [Wikary deposit](https://zenodo.org/records/7025005). Anonymous HTTP 206 responses confirmed the table and match CSV headers. |
-| TSOTSACorpus | 1 | The authors' [public Drive folder](https://drive.google.com/drive/folders/1U2dEye_f02MhHOkmowuh2UyAKX60Ix39) exposes source CSVs, provenance files, and curated subsets. An example source CSV downloaded successfully. The [later TSOTSATable deposit](https://zenodo.org/records/8169063) contains tables and annotations for a follow-up study. A complete inventory of the original corpus and its annotations remains unverified. |
-| MammoTab 2026 v3.0 alpha | 1 | No public deposit was found for the exact `mammotab_dataset_en_2026-11-01-precision.zip` analyzed in this paper. The [project site](https://unimib-datai.github.io/mammotab-docs/) lists v3 as a forthcoming release. The manuscript's deposit note gives the archive identifier and records the pending public deposit. |
+The [full table audit](../README.md#audit-each-table-in-the-english-release)
+reconstructs the task streams and checks coordinates, status, type lists,
+eligibility and cross-table consistency. It reports review flags separately
+from structural failures.
 
-The earlier edition comparison in Table 2 uses [MammoTab 22 v1.0](https://zenodo.org/records/7014472) and [MammoTab 25](https://zenodo.org/records/16562700). Anonymous HTTP 206 responses confirmed ZIP headers for both MammoTab 22 packages and for the 14.6 GB MammoTab 25 package.
+## Engineering checks on 14 December 2026
 
-## Final check, 3 December 2026
+The same 335 tests ran locally and in the slim Docker image. In each run,
+334 passed and the optional GGUF test was skipped. The suite includes
+a controlled XML-to-ZIP run, serial and parallel replay,
+corruption tests, independent projection of all tasks, sensitivity checks
+and exhaustive comparison of ordered pairs on 120 seeded matrices. The
+optional GGUF test needs an external model. The release runs without it.
 
-- Recomputed the SHA-256 of the analyzed archive and matched it to the manuscript and archived digest. Cross-checked 39 numeric occurrences and four methods-to-results mappings against the release validator and audit records using the scientific-writing consistency checker. The Miami figure reports three selected edges from the four assignments among its displayed columns.
-- Checked the BibTeX entries against primary records or official documentation and reconciled 27 references with the manuscript citation keys. The title match between the MammoTab 25 chapter and its dataset reflects two distinct records. The two official, continuously maintained download pages use access dates. The Scientific Agent Skills disclosure cites the current unversioned arXiv identifier.
+The separate export benchmark samples every thousandth JSON, starting at
+zero. On the corrected archive the sample contains 1,717 tables and 163,101
+body cells. The three variants rotate in order and each runs one warm-up
+plus six measured exports. The two comparison variants use the current
+column_repeats counter so that the output schemas agree. All 21 exports
+match byte for byte after decompression across 3,441 files per export.
+The selected exporter had a median of 0.57137 seconds (46.53% less time
+than 7fb91db with the counter added). Concurrent machine load was not
+isolated. The timing excludes loading, graph queries and final merging.
+It measures export of this sample only.
 
-## Author declarations and deposit
+~~~sh
+git show 7fb91db:utilities/semtab.py > work/baseline.py
+python -m paper.benchmark_export work/mammotab_dataset_en_2026-11-01-corrected.zip --baseline work/baseline.py
+~~~
 
-- On 3 December 2026, Marco Cremaschi reported no funding or competing interests in response to the declarations request. The manuscript records sole authorship and describes the public sources used in the study.
-- The author requested a deposit note for the persistent archive identifier, dataset license, and exact software revision. The archived export is currently identified by SHA-256. Access conditions for repair inputs and audit materials remain to be confirmed. The [repository license](https://github.com/unimib-datAI/mammotab/blob/main/LICENSE) applies to the software.
-- Review the claims against the cited source locations and approve the manuscript and arXiv submission metadata. The compilation check is local.
+## arXiv preparation
+
+Run the following command with pdfLaTeX and BibTeX on PATH.
+
+~~~sh
+python paper/build.py
+~~~
+
+The builder generates a matching main.bbl, compiles the source in isolation,
+extracts the ZIP to an empty directory, checks that the aggregate supplement
+recreates results.tex and compiles again with shell escape disabled. The PDF
+comes from the extracted package. The upload package contains only the TeX
+sources, compiled bibliography and aggregate supplement. The metadata text
+is separate. See the [TeX instructions](https://info.arxiv.org/help/submit_tex.html),
+[ancillary files](https://info.arxiv.org/help/ancillary_files.html) and
+[metadata guide](https://info.arxiv.org/help/prep.html).
+
+The technical check used TeX Live 2026. The author retains responsibility
+for scientific review, approval of declarations, choice of distribution
+license and subject category, and the final arXiv preview. No submission
+or external release was made.
