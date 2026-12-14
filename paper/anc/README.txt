@@ -8,9 +8,12 @@ directory, run
     python3 anc/analysis.py --output reproduced.tex
     cmp results.tex reproduced.tex
 
-The script reproduces the numeric inputs to Tables 2 to 4, Figure 2 and the
-corpus-level statistics in the text. Figure 1 is an illustrative transcription
-of one table. Its cell text and links are outside this aggregate supplement.
+The script reproduces the numeric inputs to the task coverage, masked-link,
+and evidence sensitivity tables, the property retention figure, and the
+corpus-level statistics in the text. It also supplies the corrected archive
+counts in the edition and resource comparisons. The Miami example illustrates
+individual records from one table. Its cell text and links are outside this
+aggregate supplement.
 
 report.json records the input identifier and SHA-256 digest, the counts
 obtained by re-exporting the English archive, and SHA-256 digests of the

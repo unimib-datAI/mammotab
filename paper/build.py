@@ -12,8 +12,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 PAPER = Path(__file__).resolve().parent
 STEM = "mammotab-2026-v3.0-alpha"
+SOURCE_FILES = ("main.tex", "results.tex", "miami-wikipedia-table.jpg")
 SUPPLEMENT = ("README.txt", "analysis.py", "check_tasks.py", "cta.tsv", "cpa.tsv",
-              "report.json", "siblings.json", "sensitivity.json", "audit.json", "timing.json")
+              "report.json", "siblings.json", "sensitivity.json", "audit.json")
 
 
 def run(directory, *args):
@@ -48,8 +49,8 @@ def metadata(directory, pages):
     abstract = " ".join(abstract.replace(r"\unknown{}", "UNKNOWN").replace(r"\%", "%").split())
     if not abstract.isascii() or len(abstract) > 1920 or "\\" in abstract:
         raise ValueError("Check abstract formatting for arXiv")
-    figures = source.count(r"\begin{figure}")
-    tables = source.count(r"\begin{table}")
+    figures = source.count(r"\begin{figure}") + source.count(r"\captionof{figure}")
+    tables = source.count(r"\begin{table}") + source.count(r"\captionof{table}")
     return (f"Title\n{title}\n\nAuthors\n{author}\n\nAbstract\n{abstract}\n\n"
             f"Comments\n{pages} pages, {figures} figures, {tables} tables. "
             "Includes aggregate counts and Python verification scripts.\n")
@@ -58,13 +59,16 @@ def metadata(directory, pages):
 def build():
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
-        for name in ("main.tex", "results.tex", "references.bib"):
+        for name in (*SOURCE_FILES, "references.bib"):
             shutil.copyfile(PAPER / name, root / name)
         pages = compile_tex(root, bibtex=True)
         archive = root / f"{STEM}-arxiv-source.zip"
         clean = root / "clean"
+        supplement = SUPPLEMENT
+        if (PAPER / "anc" / "timing.json").is_file():
+            supplement = (*supplement, "timing.json")
         with ZipFile(archive, "x") as bundle:
-            for name in ("main.tex", "results.tex", "main.bbl", *("anc/" + n for n in SUPPLEMENT)):
+            for name in (*SOURCE_FILES, "main.bbl", *("anc/" + n for n in supplement)):
                 path = (PAPER if name.startswith("anc/") else root) / name
                 bundle.writestr(ZipInfo(name), path.read_bytes(), compress_type=ZIP_DEFLATED)
         with ZipFile(archive) as bundle:

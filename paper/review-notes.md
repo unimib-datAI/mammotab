@@ -1,7 +1,9 @@
 # MammoTab 2026 reproducibility record
 
-All reported analyses use the corrected English archive. Its SHA-256 digest
+The main analyses use the corrected English archive. Its SHA-256 digest
 and that of the archived input are in the [replay report](anc/report.json).
+The historical validation and targeted audits concern the earlier precision
+archive, identified by its own digest in the manuscript.
 The software license covers the code. A public dataset identifier and the
 redistribution terms for this particular archive remain unverified.
 
@@ -12,13 +14,14 @@ redistribution terms for this particular archive remain unverified.
 | E01 | Archive manifest and SHA-256 in the report | English edition, dates, 19 shards, generator 3.0.0, complete namespace setting, no augmentation or local model, recorded repairs and reannotation |
 | E02 | JSON, table CSVs, task files and [replay](../mammotab_replay.py) | All 1,716,682 body CSVs and serialized JSONs match. All six uncompressed task digests match. The replay uses the stored CEA and CTA decisions and reuses CPA labels. |
 | E03 | [Independent checker](anc/check_tasks.py) | All 79,157,828 positions in the three tasks match their targets. Coordinates, distinct IDs, counts and file digests agree. |
-| E04 | [Class counts](anc/cta.tsv), [property counts](anc/cpa.tsv), [analysis](anc/analysis.py) | Results in Tables 2 to 4, Figure 2 and the text. Each subset uses the same fixed label assignments. |
+| E04 | [Class counts](anc/cta.tsv), [property counts](anc/cpa.tsv), [analysis](anc/analysis.py) | Corrected-archive coverage, evidence sensitivity and property retention. Each subset uses the same fixed label assignments. |
 | E05 | Archived table enwiki-53846-7, original Miami revision 1381884688 cited in Figure 1 | The full five-row table has 25 CEA targets with 21 assignments, four unassigned targets, four assigned classes and six directed properties. Only four columns are shown. Direct class counts in Club, Sport, League and Venue are 0, 1, 5 and 4. |
 | E06 | [SemTab exporter](../utilities/semtab.py), [annotation rules](../utilities/wikidata_annotations.py), [index builder](../utilities/wikidata_index.py) and [pipeline](../utilities/dataset_pipeline.py) | Current generation methods and separation between inference and re-export. The manifest records index schema 1. The current builder writes schema 2. |
 | E07 | Sources keyed in [references.bib](references.bib) | SemTab tasks, Wikipedia entity linking, MammoTab and LamAPI, related datasets, Wikidata and the scientific writing workflow. The related-work comparison uses annotation units and evidence sources. |
 | E08 | Existing author declarations and manuscript title page | Sole author Marco Cremaschi, DISCo, University of Milano-Bicocca. The author reported no funding or competing interests on 3 December 2026. |
 | E09 | [Contextual ledger, evidence and type witnesses](../corrections/) | Release-specific decisions at 122 coordinates across 54 tables. The corrected archive keeps each source link for inspection. |
 | E10 | [Independent comparison](../mammotab_verify.py) and [hidden-link counts](anc/sensitivity.json) | Replay agreement, all changed records, validation results with and without the pages containing reviewed cells. |
+| E11 | Earlier evidence index in `git show 0ff9031:paper/review-notes.md`, entries E10–E17, E20 and E25–E32 | Historical archive identity, title reconciliation, source repairs, automated checks, audit samples, examples, and the inputs for the comparison with other resources. The current supplements cover the corrected archive. |
 
 ## What was rerun
 
@@ -124,6 +127,18 @@ git show 7fb91db:utilities/semtab.py > work/baseline.py
 python -m paper.benchmark_export work/mammotab_dataset_en_2026-11-01-corrected.zip --baseline work/baseline.py
 ~~~
 
+## Table 3 source audit
+
+The audit covers 37 rows, 16 cited papers and the cited BiodivTab deposit,
+plus the release files used to reconcile the counts.
+
+- **Early benchmarks.** Verified Limaye in §6.1 and Figure 5, TableMiner+ in §10.1 and Appendix C, T2Dv2 in §6, Web table stitching in §2 and WikiGS in §5 and Table 1. LimayeAll was rebuilt from refreshed pages. TableMiner+ separately reports 118,927 cells for LimayeAll-Original, the remapping of the original labels. T2Dv2 and Web table stitching report column-to-property matches. [Limaye](https://www.cse.iitb.ac.in/~sunita/papers/vldb2010.pdf), [TableMiner+](https://doi.org/10.3233/SW-160242), [T2Dv2](https://disi.unitn.it/~pavel/OM/articles/Ritze_EDBT17.pdf), [Web table stitching](https://www.vldb.org/pvldb/vol10/p1502-lehmberg.pdf), [WikiGS](https://homepages.tuni.fi/konstantinos.stefanidis/docs/er18/efthymiou.pdf#page=12).
+- **SemTab 2019 and 2020.** The 2019 rows use the organizers' Table 2. In the 2019 release, the R1 CTA target file has 121 positions and the ground truth has 120. R2 CEA and CTA target files have 463,773 and 14,561 positions, with 463,796 and 14,780 in ground truth. R3 CTA has 5,762 in both CSVs and 5,752 in print. R3 CPA has 7,561 in the target file and 7,575 in the ground truth and report. For 2020, the audit counts distinct task targets by coordinate from the official ZIP and retains the published means. Round 4 is restricted to the 22,207 generated-table IDs in its CEA ground truth. The combined Round 4 target files also include the 180-table Tough Tables arm. [2019 report](https://pmc.ncbi.nlm.nih.gov/articles/PMC7250611/), [2019 deposit](https://zenodo.org/records/3518539), [2020 report](https://ceur-ws.org/Vol-2775/paper0.pdf#page=2), [2020 deposit](https://zenodo.org/records/4282879).
+- **Tough Tables, HardTables and WikidataTables.** Tough Tables uses the article's profile in §4 and Tables 1–2. Its 3,292 unmatched mentions were outside standard CEA scoring. The DBpedia ZIP from the SemTab 2020 deposit has 663,656 CEA and 540 CTA positions and no explicit CEA NIL label. In HardTables 2022 R2, repeated coordinates carry identical records. Removing duplicates subtracts 154/1,598 CEA, 24/256 CTA and 5/35 CPA records from validation/test. The test ZIP has 4,649 table files and a mean of 5.57 rows. The WikidataTables 2023 R1 values come from the distinct validation and test target coordinates in the organizers' challenge package. [Tough Tables paper](https://doi.org/10.1007/978-3-030-62466-8_21), [Tough Tables deposit](https://zenodo.org/records/4246370), [SemTab 2022 report](https://ceur-ws.org/Vol-3320/paper0.pdf#page=4), [HardTables deposit](https://zenodo.org/records/7416036), [SemTab 2023 report](https://ceur-ws.org/Vol-3557/paper0.pdf#page=4), [WikidataTables release](https://github.com/sem-tab-challenge/2023/blob/main/datasets/WikidataTables2023R1.tar.gz).
+- **TURL, SOTAB and GitTables.** TURL uses the splits listed in §§5.1 and 6.2–6.4. The three pretraining split sizes also appear in the authors' README and sum to 580,171. The preceding sentence in the paper reports 670,171. The project's processed-data link is unavailable, so these checks use the paper and project documentation. SOTAB v1 uses the large-training, validation and full-test counts in Table 2 and the totals in the release profile. The 46,790 CTA tables in the opening sentence of §4 are the large training split. GitTables 1M and the curated benchmark use §§4.1 and 5.3 and Table 5. Recounting the GitTables 2022 R3 ZIP and three test CSVs confirms 6,892 shared table IDs and 6,228 DBpedia property, 4,411 Schema.org property and 1,000 Schema.org class targets. [TURL paper](https://www.vldb.org/pvldb/vol14/p307-deng.pdf), [TURL project](https://github.com/sunlab-osu/TURL#pretraining), [SOTAB paper](https://ceur-ws.org/Vol-3320/paper1.pdf#page=4), [SOTAB v1 release](https://webdatacommons.org/structureddata/sotab/), [GitTables paper](https://doi.org/10.1145/3588710), [GitTables R3 deposit](https://zenodo.org/records/8124160).
+- **REDTab, BiodivTab, Wikary and TSOTSACorpus.** REDTab-standard uses the annotation record counts in §3 and Tables 1–3. The BiodivTab ZIP counts use the union of validation and test and join the released CEA targets to their labels. The Wikidata target and ground-truth CSVs list the row and column in opposite orders. In the DBpedia release, 13 additional cells list NIL as one of several allowed values. The BiodivTab comparison paper's 33,405 labels per graph count the full ground truth. Wikary uses the three final n-ary table counts in Table 4 and the manual review in §2. TSOTSACorpus uses the development corpus sizes from §2. [REDTab](https://aclanthology.org/2022.coling-1.203.pdf), [BiodivTab deposit](https://zenodo.org/records/7319654), [BiodivTab comparison, Table 7](https://ceur-ws.org/Vol-3324/om2022_LTpaper4.pdf#page=10), [Wikary](https://ceur-ws.org/Vol-3320/paper2.pdf), [TSOTSACorpus](https://ceur-ws.org/Vol-3320/paper4.pdf).
+- **MammoTab 2026.** The corrected archive aggregates in the final row match the macros regenerated from the bundled evidence.
+
 ## arXiv preparation
 
 Run the following command with pdfLaTeX and BibTeX on PATH.
@@ -135,9 +150,9 @@ python paper/build.py
 The builder generates a matching main.bbl, compiles the source in isolation,
 extracts the ZIP to an empty directory, checks that the aggregate supplement
 recreates results.tex and compiles again with shell escape disabled. The PDF
-comes from the extracted package. The upload package contains only the TeX
-sources, compiled bibliography and aggregate supplement. The metadata text
-is separate. See the [TeX instructions](https://info.arxiv.org/help/submit_tex.html),
+comes from the extracted package. The upload package contains the TeX sources,
+the Miami screenshot, the compiled bibliography and the aggregate supplement.
+The metadata text is separate. See the [TeX instructions](https://info.arxiv.org/help/submit_tex.html),
 [ancillary files](https://info.arxiv.org/help/ancillary_files.html) and
 [metadata guide](https://info.arxiv.org/help/prep.html).
 

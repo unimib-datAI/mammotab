@@ -6,6 +6,7 @@
 \usepackage{tabularx}
 \usepackage[table]{xcolor}
 \usepackage{booktabs}
+\usepackage{pdflscape}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{caption}
@@ -18,7 +19,10 @@
 \definecolor{mammoAccent}{HTML}{22566B}
 \definecolor{mammoLine}{HTML}{9DB0C1}
 \definecolor{mammoTint}{HTML}{F4F7FA}
-\definecolor{mammoCheck}{HTML}{EAF3F3}
+% Tailwind violet-700, blue-700 and emerald-700 for the three annotation tasks.
+\definecolor{mammoCpa}{HTML}{6D28D9}
+\definecolor{mammoCea}{HTML}{1D4ED8}
+\definecolor{mammoCta}{HTML}{047857}
 
 % Article class spacing with the manuscript's heading color.
 \makeatletter
@@ -34,7 +38,7 @@
 \captionsetup[table]{position=top,justification=raggedright,singlelinecheck=false}
 \captionsetup[figure]{position=bottom,justification=raggedright,singlelinecheck=false}
 \arrayrulecolor{mammoLine}
-\newcommand{\tableheading}[1]{\textbf{\textcolor{mammoInk}{#1}}}
+\newcommand{\tableheading}[2][mammoInk]{\textbf{\textcolor{#1}{#2}}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\mammotablayout}{%
@@ -72,34 +76,57 @@
 \maketitle
 
 \begin{abstract}
-Wikipedia tables often link only some occurrences of a name. We examine when an unlinked occurrence can inherit a Wikidata item and how much evidence readers can recover for column annotations. Across \res{tables} English Wikipedia tables in MammoTab 2026, a rule that requires agreement among exact article titles assigns items to \res{selected_fills} unlinked cells. We inspect repeated mentions by masking all adjacent occurrences of each linked name in turn. On the validation pages, \res{test_agreement} of \res{test_attempts} predictions match the archived item. However, \res{test_canonical_n} predictions share the exact title of the hidden link, without a redirect or section fragment. Among the remaining \res{test_other_n}, agreement falls to \res{test_other_agreement}. Both page partitions informed targeted corrections. These comparisons measure internal consistency and leave accuracy on unlinked cells open. We also trace the evidence for \res{typed} assigned column types and \res{CPA} directed properties. In \res{direct_none_pct} of typed columns, no stored cell type directly matches the selected class. For \res{under_half_pct} of property assignments, fewer than half of the rows contain an eligible entity pair. Requiring such pairs in at least half the rows retains \res{cpa_half_vocabulary} of \res{properties} properties. Evidence requirements therefore change which labels a benchmark can evaluate.
+Wikipedia tables often link only some occurrences of a name. MammoTab 2026 provides an offline annotation pipeline backed by local Wikipedia and Wikidata snapshots. It records link resolution and distinguishes missing article titles from other abstentions. The corrected archive contains \res{tables} English Wikipedia tables, \res{cells} body cells and \res{items} Wikidata item assignments. We examine when an unlinked occurrence can inherit a Wikidata item and how much evidence readers can recover for column annotations. A rule that requires agreement among exact article titles assigns items to \res{selected_fills} unlinked cells. We inspect repeated mentions by masking all adjacent occurrences of each linked name in turn. On the validation pages, \res{test_agreement} of \res{test_attempts} predictions match the archived item. In \res{test_canonical_n} predictions the same exact article title determines both items. Among the remaining \res{test_other_n}, agreement falls to \res{test_other_agreement}. Both page partitions informed targeted corrections. These comparisons measure internal consistency and leave accuracy on unlinked cells open. We also trace the evidence for \res{typed} assigned column types and \res{CPA} directed properties. In \res{direct_none_pct} of typed columns, no stored cell type directly matches the selected class. For \res{under_half_pct} of property assignments, fewer than half of the rows contain an eligible entity pair. Requiring such pairs in at least half the rows retains \res{cpa_half_vocabulary} of \res{properties} properties. Evidence requirements therefore change which labels a benchmark can evaluate.
 \end{abstract}
 
 \section{Introduction}
 
-A reader can usually tell whether a column headed \emph{Venue} names the stadium where a particular game took place or the home ground of a team. A table annotation system has to recover that distinction from headers, cell values and their context. Even if a knowledge graph records a team as the occupant of a stadium, that fact alone does not establish where a particular match took place.
+A reader can usually tell whether a column headed \emph{Venue} names the stadium where a particular game took place or the home ground of a team. A table of Falkirk fixtures lists Easter Road as the venue for a match against Hibernian. Wikidata also records Easter Road as Hibernian's home ground.\footnote{%
+Falkirk match table, Scottish Premier League section.\newline
+\url{https://en.wikipedia.org/w/index.php?oldid=1369372870\#Scottish_Premier_League}\newline
+Wikidata statement on Hibernian's home venue.\newline
+\url{https://www.wikidata.org/wiki/Q192597\#P115}} A table annotation system has to infer which relation the table expresses from the headers, cell values and their context.
 
-The SemTab challenge formulates three tasks for semantic table interpretation \citep{JimenezRuiz2020SemTab}. Cell entity annotation (CEA) identifies the entity mentioned in a cell. Column type annotation (CTA) assigns a class to a column. Column property annotation (CPA) identifies a relation from a subject column to an object column. Errors can propagate across these tasks when the same cell assignments supply evidence for both classes and properties.
+The Semantic Web Challenge on Tabular Data to Knowledge Graph Matching (SemTab) defines three tasks for semantic table interpretation (STI) \citep{JimenezRuiz2020SemTab,Hassanzadeh2025SemTab}.\footnote{%
+Official SemTab challenge website.\newline
+\url{https://www.cs.ox.ac.uk/isg/challenges/sem-tab/}} Cell entity annotation (CEA) identifies the entity mentioned in a cell. Column type annotation (CTA) assigns a class to a column. Column property annotation (CPA) identifies a relation from a subject column to an object column.
 
-\mammotabalpha{} retains aligned cell text, links, resolution decisions and Wikidata identifiers alongside the task files. We use these records to ask when repeated text supports an item assignment, how often a selected class appears directly among the stored cell types, and how many rows can contribute evidence for a directed property.
+Context matters for individual cells too. In a table of ABA clubs in European competitions, a cell displaying \emph{Top 16} links to the section on that round in the article about the 2007--08 ULEB Cup.\footnote{%
+Wikipedia table of ABA clubs in European competitions.\newline
+\url{https://en.wikipedia.org/w/index.php?oldid=1317235283\#ABA_clubs_in_European_competitions}\newline
+Linked Top 16 section of the 2007--08 ULEB Cup article.\newline
+\url{https://en.wikipedia.org/w/index.php?oldid=1374881900\#Top_16}} Assigning the item for the entire cup to the cell can affect the class or property inferred from the column, because those tasks use the cell assignments as evidence.
 
-We evaluate the transfer rule by masking linked mentions within source pages and by looking for corroboration in other tables on the same page. We also examine cases in which headings or section links undermine a proposed class or property. Finally, we measure how evidence requirements change the frequency and variety of labels in the resulting corpus. The aggregate supplement reproduces these analyses without a Wikidata index.
+MammoTab~2022 (v1) introduced a corpus of Wikipedia tables with Wikidata annotations for CEA and CTA, covering naturally occurring aliases, homonyms and missing Wikipedia targets \citep{Marzocchi2022MammoTab}. MammoTab~2025 (v2) added directed CPA, metadata for challenges such as missing context, variation in table size and lexical variation, and prompt templates for training and evaluating large language models. It used LamAPI for its lookups \citep{Cremaschi2026MammoTab25,Cremaschi2025MammoTab25Dataset,Avogadro2023LamAPI}. The 2026 alpha keeps the three tasks and performs the lookups offline against fixed Wikipedia and Wikidata snapshots. The alpha designation reflects ongoing refinement of the annotation rules and evaluation of the resulting reference labels.
+
+\mammotabalpha{} retains aligned cell text, links, resolution decisions and Wikidata identifiers alongside the task files. These records help readers trace changes in links and assigned labels when rebuilding the corpus against newer snapshots. Figure~\ref{fig:miami} illustrates the records with a sports table from the Wikipedia article on Miami. We analyze the corrected MammoTab archive of \res{tables} English Wikipedia tables.
+
+Wikipedia editors sometimes link only some occurrences of a repeated name. We examine when an unlinked occurrence can inherit a Wikidata item from linked occurrences of the same text in the same column. The rule requires those links to agree on the article title and item. We mask linked mentions and compare the predictions with the archived items. For actual transfers, we look for comparable linked mentions in other tables on the same page. Both checks measure agreement with link-derived annotations. Estimating accuracy on unlinked cells requires independent assessment.
+
+For column types, we measure how often the selected class appears directly among the stored cell types. For directed properties, we count the rows that contain eligible entity pairs. We examine cases in which headings or section links undermine a class or property assignment, and measure how evidence requirements change the frequency and variety of benchmark labels. The supplement reproduces the reported aggregate results without a Wikidata index.
+
+Section~\ref{sec:example} explains how to read an annotation record. Section~\ref{sec:comparison} compares the MammoTab editions, and Section~\ref{sec:related} reviews related datasets and benchmarks. Sections~\ref{sec:generation} and~\ref{sec:dataset} describe the offline pipeline, dataset format and task coverage. Sections~\ref{sec:design} and~\ref{sec:results} present the evaluation design and results, including the audits of the earlier alpha archive. Section~\ref{sec:diagnostics} proposes diagnostic checks and an independent evaluation protocol. Section~\ref{sec:conclusion} summarizes the findings.
 
 \section{What an annotation record contains}
 \label{sec:example}
 
-Figure~\ref{fig:miami} shows four columns of a table from the English Wikipedia article on Miami.\footnote{Wikipedia contributors, \href{https://en.wikipedia.org/w/index.php?oldid=1381884688\#Sports}{Miami, Sports, revision 1381884688}. The figure redraws selected entries and adds the annotations. Source text is available under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}.} The example illustrates the distinction between an assignment, the evidence available for inspecting it, and a cell outside the task.
+MammoTab uses the same table identifier in the CEA, CTA and CPA task files. Its per-table JSON record aligns cell text and retained links with resolution statuses, Wikidata items and stored direct types. It also records the selected classes. The CPA annotation file lists directed properties by table identifier and ordered column pair. Figure~\ref{fig:miami} shows four of the six columns of a five-row sports table from the English Wikipedia article on Miami.\footnote{%
+Wikipedia contributors, \emph{Miami}, Sports section, revision 1381884688.\newline
+\url{https://en.wikipedia.org/w/index.php?oldid=1381884688\#Sports}\newline
+The figure redraws selected entries and adds annotations. The source text is available under CC BY-SA 4.0.\newline
+\url{https://creativecommons.org/licenses/by-sa/4.0/}}
 
 \begin{figure}[!ht]
 \centering
-\newcommand{\miamiannotatedcell}[4]{%
-  \node[miami text] at (#1,#2) {#3};%
-  \node[miami item,yshift=-10pt] at (#1,#2) {\href{https://www.wikidata.org/wiki/#4}{\texttt{#4}}};%
+\newcommand{\miamiannotatedcell}[5][mammoCea]{%
+  \node[miami text] at (#2,#3) {#4};%
+  \node[miami item,fill=#1!11!white,text=#1,yshift=-10pt] at (#2,#3)
+    {\href{https://www.wikidata.org/wiki/#5}{\texttt{#5}}};%
 }
 \newcommand{\miamirelation}[5]{%
   \draw[miami arrow] (#1,0) -- (#1,#3)
     -- node[miami property] {\texttt{#4}\enspace#5} (#2,#3) -- (#2,0);%
-  \fill[mammoAccent] (#1,0) circle[radius=1.35pt];%
+  \fill[mammoCpa] (#1,0) circle[radius=1.35pt];%
 }
 \begin{tikzpicture}[
     x=1pt, y=-1pt,
@@ -108,33 +135,37 @@ Figure~\ref{fig:miami} shows four columns of a table from the English Wikipedia 
       miami text, align=left, font=\small\sffamily\bfseries
     },
     miami item/.style={
-      miami text, fill=mammoCheck, rounded corners=2pt, inner xsep=2pt,
-      inner ysep=0.8pt, text=mammoAccent, font=\footnotesize
+      miami text, rounded corners=2pt, inner xsep=2pt,
+      inner ysep=0.8pt, font=\footnotesize
     },
-    miami tag/.style={miami text, text=mammoAccent, font=\footnotesize\sffamily\bfseries},
+    miami tag/.style={miami text, font=\footnotesize\sffamily\bfseries},
     miami detail/.style={miami text, text=mammoText, font=\footnotesize\sffamily},
     miami arrow/.style={
       -{Stealth[length=4.5pt,width=4pt]}, rounded corners=3pt,
-      draw=mammoAccent, line width=0.75pt
+      draw=mammoCpa, line width=0.9pt
     },
     miami property/.style={
-      above=1.5pt, inner sep=0pt, text=mammoInk, font=\footnotesize\sffamily
+      above=1.5pt, inner sep=0pt, text=mammoCpa, font=\footnotesize\sffamily
     },
     miami rule/.style={draw=mammoLine, line width=0.45pt},
     miami grid/.style={miami rule, draw=mammoLine!60!white}
   ]
-  \fill[mammoTint!55!white] (0,-57) rectangle (464,0);
-  \fill[mammoTint] (0,-57) rectangle (42,0);
+  \fill[mammoCpa!5!white] (0,-57) rectangle (464,0);
+  \fill[mammoCpa!11!white] (0,-57) rectangle (42,0);
   \fill[mammoTint] (0,0) rectangle (464,25);
-  \fill[mammoTint] (0,25) rectangle (42,140);
-  \fill[mammoCheck] (0,140) rectangle (464,168);
+  \fill[mammoCea!11!white] (0,25) rectangle (42,140);
+  \foreach \y in {25,71,117} {
+    \fill[mammoCea!3!white] (42,\y) rectangle (464,{\y+23});
+  }
+  \fill[mammoCta!5!white] (0,140) rectangle (464,168);
+  \fill[mammoCta!11!white] (0,140) rectangle (42,168);
   \draw[miami rule] (0,-57) rectangle (464,168);
   \foreach \y in {0,25,140} {\draw[miami rule] (0,\y) -- (464,\y);}
   \foreach \y in {48,71,94,117} {\draw[miami grid] (42,\y) -- (464,\y);}
   \foreach \x in {158,268,355} {\draw[miami grid] (\x,0) -- (\x,168);}
   \draw[miami rule] (42,-57) -- (42,168);
 
-  \node[miami tag] at (8,-28.5) {CPA};
+  \node[miami tag,text=mammoCpa] at (8,-28.5) {CPA};
   % The two longer routes enclose the arrows that terminate at Sport.
   \miamirelation{443}{62}{-42}{P466}{occupant}
   \miamirelation{79}{421}{-27}{P115}{home venue}
@@ -146,7 +177,7 @@ Figure~\ref{fig:miami} shows four columns of a table from the English Wikipedia 
   \node[miami header,font=\footnotesize\sffamily\bfseries] at (276,12.5) {Miami area since\\[-1pt](2)};
   \node[miami header] at (363,12.5) {Venue (4)};
 
-  \node[miami tag] at (8,32) {CEA};
+  \node[miami tag,text=mammoCea] at (8,32) {CEA};
   \foreach \row/\club/\clubid/\sport/\sportid/\sportyear/\venue/\venueid in {
     0/Miami Dolphins/Q223243/American football/Q41323/1965/Hard Rock Stadium/Q864339,
     1/Florida Panthers/Q204623/Ice hockey/Q41466/1993/Amerant Bank Arena/Q795526,
@@ -162,101 +193,585 @@ Figure~\ref{fig:miami} shows four columns of a table from the English Wikipedia 
   }
   \node[miami detail] at (201,134) {redirect};
 
-  \node[miami tag] at (8,149) {CTA};
-  \miamiannotatedcell{50}{149}{Sports team}{Q12973014}
-  \miamiannotatedcell{166}{149}{Sport}{Q349}
-  \node[miami text] at (276,149) {\unknown};
-  \miamiannotatedcell{363}{149}{Stadium}{Q483110}
+  \node[miami tag,text=mammoCta] at (8,149) {CTA};
+  \miamiannotatedcell[mammoCta]{50}{149}{Sports team}{Q12973014}
+  \miamiannotatedcell[mammoCta]{166}{149}{Sport}{Q349}
+  \node[miami text,text=mammoCta] at (276,149) {\unknown};
+  \miamiannotatedcell[mammoCta]{363}{149}{Stadium}{Q483110}
 \end{tikzpicture}
-\caption{Four columns of \texttt{enwiki-53846-7}. Numbers in parentheses give the original zero-based positions. Item identifiers appear under cell text and class identifiers under class names. Each arrow points from subject to object. The year column has no CEA targets and has a CTA target with no assigned class.}
+\caption{Four columns of \texttt{enwiki-53846-7}. Numbers in parentheses give zero-based column positions in the full exported table. Wikidata item identifiers appear below cell text and class identifiers below class names. Each CPA arrow starts at a dot on the subject column and points to the object column.}
 \label{fig:miami}
 \end{figure}
 
+\begin{samepage}
 \paragraph{Cells.}
-In the last row, the text \emph{Soccer} resolves through a redirect to \qid{Q2736}. The full table has two further columns, League and League Championships. Only one of the five championship cells has a retained link and an item. This makes all five cells targets, so the four unlinked cells receive \unknown{}. By contrast, the five years fall outside CEA. Across the six columns the export therefore contains 21 item assignments, four abstentions and five cells outside the target set.
+In the last row, \emph{Soccer} links through a redirect to the article on association football. The record assigns \qid{Q2736} and stores \texttt{redirect} as the resolution status. The figure omits the League and League Championships columns. One of the five championship cells has a link-based item assignment, which makes the whole column a CEA target. The remaining four cells are unlinked and receive \unknown{}. The five year cells fall outside the CEA target set. In all, the table has 25 CEA targets with 21 item assignments and four \unknown{} labels. The \nil{} label marks eligible links to missing article titles.
+
+\end{samepage}
 
 \paragraph{Classes.}
-The Sport column is labeled \qid{Q349}. Only the baseball cell lists this identifier directly among its instance-of types. For Club, none of the five cells lists the selected class \qid{Q12973014}. The selected venue class \qid{Q483110} occurs directly in four rows. All three columns receive a class despite these different patterns of direct evidence.
+CTA assigns a class to four of the six columns. Of the three assigned classes shown, \emph{stadium} (\qid{Q483110}) appears directly in four Venue rows, \emph{sport} (\qid{Q349}) in one Sport row, and \emph{sports team} (\qid{Q12973014}) in no Club row. The stored direct types show where a selected class appears explicitly. Reconstructing votes inherited from subclasses also requires the Wikidata class hierarchy used by the generator. The year column is a CTA target and receives \unknown{}.
 
 \paragraph{Relations.}
-Club and Venue have five distinct eligible entity pairs. The export assigns \pid{P115} from Club to Venue and \pid{P466} in the reverse direction. Both directions use the same rows. Establishing which pairs actually support each property requires the corresponding graph statements.
+The figure shows four of the six directed property assignments. All five rows contain eligible items in Club and Venue, and each row supplies a distinct pair. The export assigns \emph{home venue} (\pid{P115}) from Club to Venue and \emph{occupant} (\pid{P466}) from Venue to Club. The same rows provide eligible pairs in both directions. Determining how many pairs support each property requires the statements from the Wikidata snapshot.
+
+\section{Differences from earlier MammoTab releases}
+\label{sec:comparison}
+
+Figure~\ref{fig:editions} and Table~\ref{tab:history} compare the 2022 and 2025 releases and the corrected 2026 archive. A preliminary version of MammoTab~25 was used for CEA at SemTab~2024 \citep[Sec.~1]{Cremaschi2026MammoTab25}. The MammoTab~25 paper describes its link-derived CEA labels as a \emph{gold standard} and its inferred class and property labels as \emph{silver standards} \citep[Secs.~4--4.2]{Cremaschi2026MammoTab25}.
+
+\begin{figure}[!htbp]
+\centering
+\newcommand{\editioncard}[7]{%
+  \begin{scope}[xshift=#1pt]
+    \path[edition frame,fill=#2] (0,0) rectangle (136,129);
+    \node[edition name] at (10,115) {#3};
+    \node[edition body] at (10,101) {#4};
+    \node[edition count] at (10,78) {#5};
+    \node[edition body] at (10,60) {tables};
+    \draw[mammoLine,line width=0.45pt] (10,49) -- (126,49);
+    \node[edition task] at (10,33) {#6};
+    \node[edition body] at (10,16) {#7};
+  \end{scope}%
+}
+\begin{tikzpicture}[
+    x=1pt, y=1pt,
+    edition frame/.style={draw=mammoLine, rounded corners=5pt, line width=0.55pt},
+    edition body/.style={anchor=west, inner sep=0pt, text=mammoText, font=\footnotesize\sffamily},
+    edition name/.style={edition body, text=mammoInk, font=\small\sffamily\bfseries},
+    edition count/.style={edition body, text=mammoInk, font=\Large\sffamily\bfseries},
+    edition task/.style={edition body, font=\footnotesize\sffamily\bfseries},
+    edition arrow/.style={-{Stealth[length=3.7pt,width=3.5pt]}, draw=mammoLine, line width=0.8pt}
+  ]
+  \editioncard{0}{mammoTint}{MammoTab 2022}{Version 1}{980,254}
+    {\textcolor{mammoCea}{CEA}\enspace\textcolor{mammoCta}{CTA}}{Wikipedia link evidence}
+  \editioncard{154}{mammoTint}{MammoTab 2025}{Version 2}{838,930}
+    {\textcolor{mammoCea}{CEA}\enspace\textcolor{mammoCta}{CTA}\enspace\textcolor{mammoCpa}{CPA}}{LamAPI lookups}
+  \editioncard{308}{mammoCea!5!white}{MammoTab 2026}{Version 3.0 alpha}{\res{tables}}
+    {\textcolor{mammoCea}{CEA}\enspace\textcolor{mammoCta}{CTA}\enspace\textcolor{mammoCpa}{CPA}}{Offline snapshot pipeline}
+  \draw[edition arrow] (139,78) -- (151,78);
+  \draw[edition arrow] (293,78) -- (305,78);
+
+  \path[fill=mammoTint,rounded corners=4pt] (0,-29) rectangle (444,-8);
+  \node[edition name] at (10,-18.5) {2026 archive size};
+  \node[edition body] at (135,-18.5) {\textbf{1.75 times} MammoTab 2022};
+  \node[edition body] at (290,-18.5) {\textbf{2.05 times} MammoTab 2025};
+\end{tikzpicture}
+\caption{Annotation methods, task coverage and table counts for the MammoTab releases compared here. Each ratio compares the corrected 2026 archive with the corresponding earlier release.}
+\label{fig:editions}
+\end{figure}
+
+\begin{table}[!ht]
+\caption{Annotation and evaluation across the MammoTab editions. Table counts refer to the full 2022 and 2025 releases and to the corrected 2026 archive analyzed in this study \citep{Marzocchi2022MammoTab,Cremaschi2026MammoTab25,Cremaschi2025MammoTab25Dataset}.}
+\label{tab:history}
+\mammotablayout
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\linewidth}{L{0.13\linewidth}YYY}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Aspect} & \tableheading{MammoTab 2022}\newline (v1) &
+  \tableheading{MammoTab 2025}\newline (v2) & \tableheading{MammoTab 2026}\newline (v3.0 alpha)\\
+\midrule
+\tableheading{Tables} & 980,254 & 838,930 & \res{tables}\\
+\addlinespace
+\rowcolor{mammoCea!5!white}
+\tableheading[mammoCea]{CEA} & Wikidata items from full-cell Wikipedia links & Full-cell links resolved via LamAPI \citep{Avogadro2023LamAPI} & Local sitelinks, context checks and transfer from linked mentions\\
+\rowcolor{mammoCta!5!white}
+\tableheading[mammoCta]{CTA} & Most specific shared class, with full coverage below five rows and at least 60\% otherwise & Same class selection and coverage rule & Row-count-dependent coverage, distinct-item checks and role-specific evidence\\
+\rowcolor{mammoCpa!5!white}
+\tableheading[mammoCpa]{CPA} & Outside the task scope & Most frequent predicate retrieved via LamAPI & Majority voting over distinct ordered pairs with role checks\\
+\addlinespace
+\tableheading{Metadata} & Page-level JSON with tables, links and type evidence & Page-level JSON with challenge tags, plus four prompt templates for language models & Per-table evidence, resolution statuses and a snapshot manifest\\
+\addlinespace
+\tableheading{Evaluation} & MTab for CEA and CTA on 5,000 tables without \nil{} mentions & Challenge-focused CEA evaluation with language models on 870 tables & Archive-wide consistency checks and retrospective analyses of annotation evidence\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The earlier editions used Wikipedia red links to identify \nil{} cases and flagged cells with complex links as uncertain \citep{Marzocchi2022MammoTab,Cremaschi2026MammoTab25}. The alpha checks the target title against its complete Wikipedia snapshot and uses \unknown{} for targets without a supported assignment. The MammoTab~2022 v1.0 deposit lists the Wikidata snapshot of 8 July 2022 \citep{Marzocchi2022MammoTab22Dataset}. MammoTab~2025 used the 20 July 2024 snapshot \citep[Sec.~4]{Cremaschi2026MammoTab25}. The 2026 alpha uses the 23 November 2026 snapshot.
+
+The editions use different snapshots, table-selection rules and evaluation designs. A controlled comparison would apply each annotation policy to the same input tables and graph snapshot. On pages excluded from rule development, independent reviewers could adjudicate additions, withdrawals and changes without seeing which policy produced each label.
 
 \section{Related resources}
+\label{sec:related}
 
-MammoTab builds on work that uses hyperlinks to recover entities and table structure to infer types and relations \citep{Limaye2010WebTables,Zhang2017TableMiner}. The original MammoTab corpus drew attention to lexical variation, ambiguity and missing Wikipedia targets \citep{Marzocchi2022MammoTab}. MammoTab~25 added directed properties and challenge-specific evaluation \citep{Cremaschi2026MammoTab25,Cremaschi2025MammoTab25Dataset}. Its retrieval workflow used LamAPI \citep{Avogadro2023LamAPI}. The current generator performs the corresponding lookups offline against local snapshots.
+Table annotation resources differ in the evidence used to assign a label and the unit that receives it. Limaye's Wiki\_Link uses Wikipedia hyperlinks, and WikiGS uses links in a designated label column to match rows to entities \citep{Limaye2010WebTables,Efthymiou2017WikiGS}. Limaye200 and Tough Tables provide human assessments of column semantics and difficult entity links, respectively \citep{Zhang2017TableMiner,Cutrona2020ToughTables}. The generated SemTab 2020 rounds and the SemTab 2022 HardTables splits derive tables and annotation targets from Wikidata \citep{JimenezRuiz2020SemTabResults,Abdelmageed2023SemTab22}. Table~\ref{tab:resources} summarizes the evidence and annotation units of selected resources.
 
 \begin{table}[!ht]
 \caption{Sources of annotation evidence in selected resources. The unit of observation determines which comparisons can be made across tasks.}
 \label{tab:resources}
 \mammotablayout
-\begin{tabularx}{\linewidth}{@{}L{0.25\linewidth}YY@{}}
+\begin{tabularx}{\linewidth}{L{0.25\linewidth}YY}
 \toprule
+\rowcolor{mammoTint}
 \tableheading{Resource} & \tableheading{Evidence} & \tableheading{Unit of observation}\\
 \midrule
 WikiGS \citep{Efthymiou2017WikiGS} & Links in a Wikipedia label column & Row matched to an entity\\
 Tough Tables \citep{Cutrona2020ToughTables} & Curated entity links and automatically derived types & Entity mention or column type\\
-TURL \citep{Deng2021TURL} & Wikipedia tables with task-specific annotations & Mentions, columns or relations in task-specific datasets\\
-GitTables \citep{Hulsebos2023GitTables} & Relational tables from GitHub with semantic matches & Column mapped to an ontology term\\
-SOTAB \citep{Korini2022SOTAB} & Structured Web markup and Schema.org vocabulary & Typed column or column pair in separate task sets\\
-Wikary \citep{Mazurek2023Wikary} & Wikipedia rows matched to qualified Wikidata statements & Row and statement with qualifiers\\
-\rowcolor{mammoCheck}
-MammoTab 2026 & Wikipedia links, graph statements and resolution status & Cells, columns and ordered pairs with shared table IDs\\
+TURL \citep{Deng2021TURL} & Wikipedia hyperlinks and Freebase evidence for classes and relations & Mentions, columns or column pairs in task-specific datasets\\
+GitTables \citep{Hulsebos2023GitTables} & Column names matched to DBpedia and Schema.org terms & Column mapped to an ontology term\\
+SOTAB \citep{Korini2022SOTAB} & Structured Web markup and Schema.org vocabulary & Column or subject-to-object column pair\\
+Wikary \citep{Mazurek2023Wikary} & Wikipedia rows matched to qualified Wikidata statements & Row matched to a statement with qualifiers\\
+\rowcolor{mammoTint}
+\tableheading{MammoTab 2026} & Wikipedia links, graph statements and resolution status &
+  \textcolor{mammoCea}{Cells}, \textcolor{mammoCta}{columns} and \textcolor{mammoCpa}{ordered column pairs} with shared table IDs\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The source of the labels matters for evaluation. In a curated entity-linking test, an annotator can decide which referent the text denotes. In a corpus derived from hyperlinks, the link destination can instead be an article that discusses the referent. For properties, structured markup can state the intended relation explicitly. MammoTab infers a relation from items that appear together in rows. The number of rows for which such an inference is possible is itself a characteristic of the benchmark.
+Table~\ref{tab:related} distinguishes collections, curated benchmarks and task splits. GitTables reports 1,021,143 tables in its collection and 1,101 in its curated CTA benchmark \citep[Secs.~4.1 and~5.3]{Hulsebos2023GitTables}. WikiGS reports row-level matches from 485,096 tables \citep[Table~1]{Efthymiou2017WikiGS}. TURL follows separate splits for pretraining, entity linking, column typing and relation extraction \citep[Secs.~5.1 and~6.2--6.4]{Deng2021TURL}.
 
-\section{From source tables to task files}
+The SemTab 2025 MammoTab track used about 870 tables with 84,907 annotated cells for CEA. It used \nil{} for mentions without a matching Wikidata entity \citep[Sec.~2.1]{Hassanzadeh2025SemTab}. In the corrected 2026 archive, \res{nil} cells carry \nil{} because their eligible Wikipedia link targets are absent from the source snapshot. For BiodivTab, Table~\ref{tab:related} counts target cells whose sole ground-truth label is \nil{}, separately for Wikidata and DBpedia \citep{Abdelmageed2022BiodivTabDataset}. The published figure of 33,405 cells per graph refers to the full ground-truth files \citep[Table~7]{Abdelmageed2023BiodivTab}.
+
+SOTAB draws properties from Web markup \citep{Korini2022SOTAB}, REDTab relies on human annotation of column pairs \citep{Singh2022REDTab}, and Wikary aligns rows with qualified statements \citep{Mazurek2023Wikary}. To construct its relation-extraction dataset, TURL pairs the subject column with each object column and assigns Freebase relations shared by more than half of the entity pairs \citep[Sec.~6.4]{Deng2021TURL}. MammoTab evaluates both directions of eligible column pairs and votes over distinct pairs of Wikidata items that co-occur in rows. Shared table IDs, retained links and a fixed graph snapshot let readers trace evidence across tasks.
+
+\newgeometry{margin=0.42in}
+\begin{landscape}
+\noindent\begin{minipage}{\linewidth}
+\centering
+\captionsetup{font=footnotesize,skip=3pt}
+\captionof{table}{Corpus sizes and annotation counts. The annotation columns include target positions, label assignments and vocabulary sizes. SemTab 2019 counts and SemTab 2020 means follow the reports. For SemTab 2020, HardTables and WikidataTables, table totals count released tables and task totals count distinct target positions. The reports list 34,295 tables in 2020 R1 and 4,679 test tables in HardTables 2022 R2. SOTAB uses large train, validation and full test. MammoTab reports assignments and \nil{} cells. DBP, WD and SCH denote DBpedia, Wikidata and Schema.org. A dash marks an unavailable or inapplicable count.}
+\label{tab:related}
+\fontsize{8.5}{9.2}\selectfont
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.95}
+\newcommand{\relna}{\textcolor{mammoText}{\textemdash}}
+\newcommand{\relgroup}[1]{%
+  \rowcolor{mammoTint}\multicolumn{8}{@{}l@{}}{\tableheading{\strut #1}}\\%
+}
+\rowcolors{2}{mammoTint!48!white}{white}
+\begin{tabularx}{\linewidth}{@{}L{0.176\linewidth}
+  >{\raggedleft\arraybackslash}p{0.114\linewidth}
+  L{0.121\linewidth} >{\raggedleft\arraybackslash}p{0.056\linewidth}
+  L{0.134\linewidth} L{0.113\linewidth} L{0.079\linewidth} Y@{}}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Dataset / split} & \tableheading{Tables} & \tableheading[mammoCea]{Cell / row labels} & \tableheading[mammoCea]{NIL cells} &
+\tableheading[mammoCta]{Table / column labels} & \tableheading[mammoCpa]{Property / relation annotations} &
+\tableheading{Label source} & \tableheading{Dimensions or scope} \\
+\midrule
+\relgroup{Early Web and Wikipedia benchmarks}
+Limaye Wiki\_Link \citep{Limaye2010WebTables} & 6,085 & 131,807 linked cells & \relna & \relna & \relna & Wikipedia & Mean 20 rows \\
+Limaye Wiki\_Manual \citep{Limaye2010WebTables} & 36 & 1,691 & \relna & 73 & 10 & Wiki / YAGO & Manual annotations \\
+Limaye Web\_Manual \citep{Limaye2010WebTables} & 371 & 9,239 & \relna & 674 & 44 & Wiki / YAGO & Manual annotations \\
+Limaye Web\_Relations \citep{Limaye2010WebTables} & 30 & \relna & \relna & \relna & 36 & YAGO & Manual relations \\
+LimayeAll \citep{Zhang2017TableMiner} & 6,310 & 227,046 linked cells & \relna & \relna & \relna & Freebase & Rebuilt from refreshed pages \\
+Limaye200 \citep{Zhang2017TableMiner} & 200 & \relna & \relna & 615 cols. & 361 rels. & Freebase & Human-assessed subset \\
+MusicBrainz \citep{Zhang2017TableMiner} & 1,406 & 93,266 entity labels & \relna & 9,842 cols. & 7,030 rels. & Freebase & IDs and manual schema \\
+IMDb \citep{Zhang2017TableMiner} & 7,416 & 92,321 entity labels & \relna & 7,416 cast cols. & \relna & Freebase & IDs and manual types \\
+T2Dv2 (2017 report) \citep{Ritze2017T2Dv2} & 779 & 25,119 row matches & \relna & 237 table-class matches & 618 col.-property & DBP 2014 & 237 tables with instance matches \\
+Web table stitching \citep{Lehmberg2017Stitching} & 1,000 & \relna & \relna & \relna & 427 col.-property & DBP & 401 hosts, median 4 rows \\
+WikiGS \citep{Efthymiou2017WikiGS} & 485,096 & 4,453,329 linked rows & \relna & \relna & \relna & DBP Oct.~2015 & 7,437,606 rows, hyperlinks \\
+\midrule
+\relgroup{SemTab rounds and challenge sets}
+2019 R1 \citep{JimenezRuiz2020SemTab} & 64 & 8,418 & \relna & 120 & 116 & DBP & Mean 142 rows, 5 cols. \\
+2019 R2 \citep{JimenezRuiz2020SemTab} & 11,924 & 463,796 & \relna & 14,780 & 6,762 & DBP & Mean 25 rows, 5 cols. \\
+2019 R3 \citep{JimenezRuiz2020SemTab} & 2,161 & 406,827 & \relna & 5,752 & 7,575 & DBP & Mean 71 rows, 5 cols. \\
+2019 R4 \citep{JimenezRuiz2020SemTab} & 817 & 107,352 & \relna & 1,732 & 2,747 & DBP & Mean 63 rows, 4 cols. \\
+2020 generated R1 \citep{JimenezRuiz2020SemTabResults} & 34,294 & 985,110 & \relna & 34,294 & 135,774 & WD Apr.~2020 & Mean 7.3 rows, \href{https://doi.org/10.5281/zenodo.4282879}{2020 release} \\
+2020 generated R2 \citep{JimenezRuiz2020SemTabResults} & 12,173 & 283,447 & \relna & 26,727 & 43,753 & WD Apr.~2020 & Mean 6.9 rows \\
+2020 generated R3 \citep{JimenezRuiz2020SemTabResults} & 62,614 & 768,325 & \relna & 97,586 & 166,633 & WD Apr.~2020 & Mean 6.3 rows \\
+2020 generated R4 \citep{JimenezRuiz2020SemTabResults} & 22,207 & 994,921 & \relna & 31,922 & 56,476 & WD Apr.~2020 & Mean 21 rows \\
+Tough Tables original \citep{Cutrona2020ToughTables} & 180 & 663,830 matches & \relna & 538 matched cols. & \relna & DBP 2016-10 & 194,468 rows, 804 cols., 3,292 unmatched mentions \\
+HardTables 2022 R1 \citep{Abdelmageed2023SemTab22} & 200 / 3,691 & 1,406 / 26,189 & \relna & 240 / 4,511 & 319 / 5,745 & WD & Validation / test \\
+\href{https://doi.org/10.5281/zenodo.7416036}{HardTables 2022 R2} \citep{Abdelmageed2023SemTab22} & 457 / 4,649 & 1,829 / 20,411 & \relna & 374 / 4,278 & 343 / 3,919 & WD & Val. / test, test mean 5.57 rows \\
+WikidataTables 2023 R1 \citep{Hassanzadeh2023SemTab} & 500 / 9,917 & 4,247 / 64,542 & \relna & 623 / 12,331 & 710 / 14,413 & WD & Val. / test, \href{https://github.com/sem-tab-challenge/2023/blob/main/datasets/WikidataTables2023R1.tar.gz}{2023 release} \\
+\midrule
+\relgroup{Task-specific and large-scale releases}
+TURL corpus \citep{Deng2021TURL} & 570,171/5,036/4,964 & \relna & \relna & \relna & \relna & Wikipedia & Pretrain / val. / test \\
+TURL entity linking \citep{Deng2021TURL} & 192,728 / 4,964 & 1,264,217 / 297,018 & \relna & \relna & \relna & Wikipedia & Train / test, mentions \\
+TURL column typing \citep{Deng2021TURL} & 397,098/4,844/4,764 & \relna & \relna & 628,254/13,391/13,025 & \relna & Freebase & 255 types, train/dev/test cols. \\
+TURL relation extraction \citep{Deng2021TURL} & 52,943/1,560/1,467 & \relna & \relna & \relna & 62,954/2,175/2,072 & Freebase & 121 rels., train/dev/test pairs \\
+SOTAB v1 CTA \citep{Korini2022SOTAB} & 59,548 & \relna & \relna & 162,351 cols., 91 labels & \relna & SCH & 46,790 / 5,732 / 7,026 tables \\
+SOTAB v1 CPA \citep{Korini2022SOTAB} & 48,379 & \relna & \relna & \relna & 174,998 pairs, 176 props. & SCH & 37,128 / 4,771 / 6,480 tables \\
+GitTables 1M \citep{Hulsebos2023GitTables} & 1,021,143 & \relna & \relna & 8.5M DBP, 8.4M SCH cols. & \relna & DBP / SCH & 962K tables with SCH semantic labels, mean 142 rows, 12 cols. \\
+GitTables curated CTA \citep{Hulsebos2023GitTables} & 1,101 & \relna & \relna & 122 DBP, 59 SCH types & \relna & DBP / SCH & Distinct types from headers \\
+GitTables SemTab 2022 R3 \citep{Abdelmageed2023SemTab22} & 6,892 & \relna & \relna & 6,228 DBP prop., 4,411 SCH prop., 1,000 SCH class & \relna & DBP / SCH & CTA test targets, column split \\
+REDTab-standard \citep{Singh2022REDTab} & 9,149 & \relna & \relna & \relna & 22,236 annotations, 23 relation types & Task labels & 4,682 train / 17,554 test records \\
+BiodivTab 2022 \citep{Abdelmageed2022BiodivTabDataset} & 50 & 31,468 WD, 33,405 DBP targets & 20 WD, 5,143 DBP & 614 WD, 569 DBP targets & \relna & WD / DBP & 13 originals, 37 variants \\
+Wikary \citep{Mazurek2023Wikary} & 31,993 & \relna & \relna & \relna & \relna & WD & 750 row matches reviewed, Simple EN / NL / PL \\
+TSOTSACorpus \citep{Jiomekong2023TSOTSA} & >16,000 & \relna & \relna & \relna & \relna & Biomed. ontol. & >60,000 foods, 200 groups, 800 components, curation ongoing \\
+\midrule
+\rowcolor{mammoTint}
+\textbf{MammoTab 2026 v3.0 alpha} & \textbf{\res{tables}} & \res{items} assignments & \res{nil} & \res{typed} assignments & \res{CPA} assignments & WD Nov.~2026 & Corrected English Wikipedia archive \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{landscape}
+\restoregeometry
+
+\section{Offline generation and archive refinement}
 \label{sec:generation}
 
-\subsection{Inputs and table selection}
-The archive manifest identifies 19 shards of English Wikipedia dated 1 November 2026 and the Wikidata snapshot of 23 November 2026. The generator treats the article namespace as complete. It uses no text augmentation, additional surrounding article text or language model in this configuration. The snapshots are 22 days apart, so a page and its sitelink can describe different states of the underlying resources.
+MammoTab~25 used LamAPI to map Wikipedia pages to Wikidata and retrieve predicates for entity pairs \citep{Avogadro2023LamAPI,Cremaschi2026MammoTab25}. The alpha generator performs those lookups against local snapshots. A Wikipedia \emph{wikilink} points to a page from the source markup. A Wikidata \emph{sitelink} associates an item with a page in a specific Wikipedia edition. The generator uses these links to resolve cell mentions.
 
-The generator builds a catalog of page titles and redirects across the shards before extracting tables. A local SQLite index stores Wikidata sitelinks, labels, aliases, classes and directed statements \citep{Vrandecic2014Wikidata}. For each subject and property it indexes item-valued claims at the best available non-deprecated rank. A separate extraction pass processes \texttt{wikitable} blocks from non-redirect articles, expands spans, separates the header block and aligns text with retained links. The configured limits are 10,000 rows, 1,000 columns and 200 header rows.
+The \emph{SemTab export} writes two CSVs for each task (CEA, CTA and CPA). The target CSV lists the table identifiers and the positions to annotate. The annotation CSV adds the label for each target. The output also includes the tables and their evidence (Figure~\ref{fig:pipeline} and Section~\ref{sec:task-files}). A later pass uses an audited export and a review ledger to produce the corrected archive analyzed here (Figure~\ref{fig:refinement}).
 
-Before row filtering, the generator removes constant columns, columns with more than half of their cells empty, and several forms of navigation or identifier-only content. Subsequent row filters remove sparse rows and selected totals or repeated labels. This can leave a retained column constant. At least one body column must contain three links at extraction and after filtering. After resolution, at least one column must contain three cells with an item or a \nil{} decision. These criteria favor tables with concentrated link evidence.
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    x=1pt, y=1pt,
+    pipeline step/.style={
+      draw=mammoLine, fill=mammoTint, rounded corners=3pt, align=left,
+      font=\footnotesize\sffamily, text=mammoInk, inner xsep=7pt, inner ysep=6pt
+    },
+    pipeline input/.style={pipeline step, text width=177pt, align=center, font=\small\sffamily\bfseries},
+    pipeline prep/.style={pipeline step, text width=177pt, minimum height=49pt},
+    pipeline task/.style={pipeline step, text width=118pt, minimum height=55pt},
+    pipeline release/.style={pipeline step, text width=305pt},
+    pipeline flow/.style={draw=mammoText, line width=0.75pt, -{Stealth[length=4pt,width=3.5pt]}}
+  ]
+  \node[pipeline input] (wiki) at (109,0) {English Wikipedia XML shards};
+  \node[pipeline input] (wikidata) at (337,0) {Wikidata JSON snapshot};
+  \node[pipeline prep] (parse) at (109,-49) {\textbf{Catalog, extract and filter}\\
+    Catalog titles and redirects. Parse tables and check link coverage at extraction and after filtering.};
+  \node[pipeline prep] (index) at (337,-49) {\textbf{Build the local SQLite index}\\
+    Store classes, directed item statements, sitelinks, labels and aliases.};
+  \node[pipeline release,draw=mammoCea!51!white,fill=mammoCea!7!white] (cea) at (223,-109) {
+    \textbf{\textcolor{mammoCea}{Initial cell resolution (CEA)}}\\
+    Resolve mentions using links and table evidence. Keep a table if at least three cells in one body column have an item or \nil{} label.};
+  \node[pipeline task,draw=mammoCta!51!white,fill=mammoCta!7!white] (cta) at (74,-183) {
+    \textbf{\textcolor{mammoCta}{Column classes (CTA)}}\\
+    Use the class hierarchy, row coverage and column roles.};
+  \node[pipeline task,draw=mammoCea!51!white,fill=mammoCea!7!white] (extra) at (223,-183) {
+    \textbf{\textcolor{mammoCea}{Additional cell items}}\\
+    Apply targeted rules using the row's evidence.};
+  \node[pipeline task,draw=mammoCpa!51!white,fill=mammoCpa!7!white] (cpa) at (372,-183) {
+    \textbf{\textcolor{mammoCpa}{Directed properties (CPA)}}\\
+    Vote over distinct eligible item pairs in each direction.};
+  \node[pipeline release] (base) at (223,-252) {\textbf{Initial SemTab export}\\
+    Write a target CSV and an annotation CSV for each task, plus tables, JSON evidence, a manifest and statistics.};
+
+  \draw[pipeline flow] (wiki.south) -- (parse.north);
+  \draw[pipeline flow] (wikidata.south) -- (index.north);
+  \draw[pipeline flow] (parse.south) -- (parse.south |- cea.north);
+  \draw[pipeline flow] (index.south) -- (index.south |- cea.north);
+  \draw[pipeline flow] (cea.south) -- (223,-145) -| (cta.north);
+  \draw[pipeline flow] (cta.east) -- (extra.west);
+  \draw[pipeline flow] (extra.east) -- (cpa.west);
+  \draw[pipeline flow] (cpa.south) -- (372,-222) -| (base.north);
+\end{tikzpicture}
+\caption{Offline generation from local dumps. Extraction and filtering each require at least three retained links in one body column. Initial cell resolution repeats the test with item and \nil{} labels. The first CTA selection precedes row-based cell inferences. CPA runs during export and excludes property-derived cell items from its votes.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Snapshots and indexing}
+The archive manifest identifies 19 Extensible Markup Language (XML) shards from the English Wikipedia snapshot of 1 November 2026 and the Wikidata JSON dump of 23 November 2026.\footnote{%
+Wikidata JSON dump used in the export.\newline
+\url{https://dumps.wikimedia.org/wikidatawiki/entities/20261123/wikidata-20261123-all.json.bz2}\newline
+Wikidata database download documentation.\newline
+\url{https://www.wikidata.org/wiki/Wikidata:Database_download}} The snapshots are 22 days apart, so a page and its sitelink can describe different states of the underlying resources. Text augmentation, added article context and model-based disambiguation were disabled for this archive.
+
+The input protocol calls for verifying the local filenames and SHA-256 checksums against Wikimedia's shard list.\footnote{%
+Wikimedia checksum list for the 1 November 2026 English Wikipedia current-content export.\newline
+\url{https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS}} The operator declares the article namespace complete with \texttt{--complete-wiki} when the inputs cover it. The manifest records the input filenames and the completeness setting. The parser checks the edition when specified in the XML and builds a single catalog of titles and redirects so that links can resolve across shard boundaries. A complete namespace allows absent-title evidence to produce a \nil{} label. Section~\ref{sec:prior-audits} documents source-level repairs, targeted reannotation and title-list checks for the earlier precision archive.
+
+A local SQLite index stores Wikidata sitelinks for the selected edition, labels, aliases, instance-of statements (\pid{P31}), subclass-of statements (\pid{P279}) and directed item-to-item statements \citep{Vrandecic2014Wikidata}. For each subject and property, the builder selects the highest non-deprecated rank and retains the item-valued claims at that rank. The archive records index schema~1. The current builder writes schema~2, which also indexes sitelink badges for intentional redirects.
+
+\newenvironment{mammowalkthrough}[2]{%
+  \par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}%
+  \mammotablayout\setlength{\tabcolsep}{5pt}\colorlet{mammoAccent}{#1}%
+  \tableheading[#1]{#2}\par\smallskip\noindent\ignorespaces
+}{\end{minipage}\par\addvspace{6pt}}
+
+\subsection{Table extraction and cleaning}
+\label{sec:table-cleaning}
+
+Figure~\ref{fig:miami-source} shows the source of the Miami example in Figure~\ref{fig:miami}. The preparation panels reproduce an earlier replay of extraction and filtering on that revision. The CEA, CTA and CPA panels show the annotations stored for \texttt{enwiki-53846-7} in the corrected archive. Body rows and columns are numbered from zero.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{miami-wikipedia-table.jpg}
+\caption{The six columns of the Miami sports table before extraction and filtering. The screenshot reproduces part of English Wikipedia revision 1381884688. Wikipedia contributors, CC BY-SA 4.0.}
+\label{fig:miami-source}
+\end{figure}
+
+\paragraph{Parsing and text normalization.}
+The extractor selects \texttt{wikitable} blocks from non-redirect articles in the main namespace. A table must contain a wikilink or a supported template that can supply one. The parser expands row and column spans, separates the initial column headers from the body and handles row-scoped headers as body cells. It discards empty and header-only tables and tables exceeding 10,000 expanded rows including headers, 1,000 columns or 200 header rows. For retained tables, it pads shorter rows to the common width and records the source page identifier and any caption.
+
+The extractor replaces source line breaks with spaces and uses \texttt{wikitextparser} to locate tags and templates. It removes citations, note templates and hidden spans, then extracts visible arguments from supported display templates. For example, it keeps the first argument of \texttt{nowrap} or \texttt{nobreak}, the display argument of \texttt{sort} and the text within whole-cell \texttt{small}. English \texttt{sortname} preserves the displayed name and honors explicit link options. Abbreviation templates can preserve the short form shown in a header.
+
+Beautiful Soup replaces HTML \texttt{<br>} tags with spaces and extracts the visible text. The cleaner unwraps the numeric argument of \texttt{formatnum} and converts remaining wiki markup to plain text. It removes residual markup, normalizes non-breaking spaces and en dashes, removes display artifacts such as daggers and empty delimiters, and trims surrounding whitespace.
+
+\begin{mammowalkthrough}{mammoInk}{Miami after text normalization}
+The parser finds one header row and five body rows, and the cleaner removes ten reference tags. The first row shows the year and championship text after citation removal.\par\smallskip\noindent
+\begin{tabularx}{\linewidth}{r L{.13\linewidth} L{.125\linewidth} L{.10\linewidth} L{.16\linewidth} L{.15\linewidth} Y}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Row} & \tableheading{Club} & \tableheading{Sport} & \tableheading{Area since} &
+\tableheading{League} & \tableheading{Venue} & \tableheading{League titles}\\
+\midrule
+0 & Miami Dolphins & American football & 1965 & National Football League & Hard Rock Stadium & 1972 (VII), 1973 (VIII)\\
+1 & Florida Panthers & Ice hockey & 1993 & National Hockey League & Amerant Bank Arena & 2024, 2025\\
+2 & Miami Heat & Basketball & 1988 & National Basketball Association & Kaseya Center & 2006, 2012, 2013\\
+3 & Miami Marlins & Baseball & 1993 & Major League Baseball & LoanDepot Park & 1997, 2003\\
+4 & Inter Miami CF & Soccer & 2018 & Major League Soccer & Nu Stadium & 2025\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
+
+\paragraph{Link selection and source recovery.}
+The default rule keeps one exposed wikilink whose displayed label matches the visible cell text after whitespace and dagger normalization. Targeted exceptions recover article links from cells with decorative images, linked district qualifiers or a separate lifespan or birth year. Archived country-data templates supply links for flag cells and can corroborate an exact adjacent country name under a geographic heading. When the parser mistakes a link pipe for a cell delimiter, the extractor can recover the authored label and target if the remaining text matches. Reparsing source markup can also recover an omitted party-colour swatch and its adjacent party cell. The pipeline clears selected navigation links for score, match-side and placement cells while retaining their displayed values.
+
+\begin{mammowalkthrough}{mammoCea}{Miami after link selection}
+Of the 32 source wikilinks outside references, 21 supply a retained link. Four links in the Dolphins' championship cell yield an empty link field, and Inter Miami's \texttt{2025} retains the single authored target \nolinkurl{MLS_Cup_2025}. A dash denotes an empty link field.\par\smallskip\noindent
+\def\UrlBreaks{\do\_}%
+\begin{tabularx}{\linewidth}{r L{.137\linewidth} L{.128\linewidth} L{.08\linewidth} L{.17\linewidth} L{.15\linewidth} Y}
+\toprule
+\rowcolor{mammoCea!6!white}
+\tableheading{Row} & \tableheading{Club} & \tableheading{Sport} & \tableheading{Area since} &
+\tableheading{League} & \tableheading{Venue} & \tableheading{League titles}\\
+\midrule
+0 & \nolinkurl{Miami_Dolphins} & \nolinkurl{American_football} & \textemdash & \nolinkurl{National_Football_League} & \nolinkurl{Hard_Rock_Stadium} & \textemdash\\
+1 & \nolinkurl{Florida_Panthers} & \nolinkurl{Ice_hockey} & \textemdash & \nolinkurl{National_Hockey_League} & \nolinkurl{Amerant_Bank_Arena} & \textemdash\\
+2 & \nolinkurl{Miami_Heat} & \nolinkurl{Basketball} & \textemdash & \nolinkurl{National_Basketball_Association} & \nolinkurl{Kaseya_Center} & \textemdash\\
+3 & \nolinkurl{Miami_Marlins} & \nolinkurl{Baseball} & \textemdash & \nolinkurl{Major_League_Baseball} & \nolinkurl{LoanDepot_Park} & \textemdash\\
+4 & \nolinkurl{Inter_Miami_CF} & \nolinkurl{Soccer} & \textemdash & \nolinkurl{Major_League_Soccer} & \nolinkurl{Nu_Stadium} & \nolinkurl{MLS_Cup_2025}\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
+
+\paragraph{Column and row filtering.}
+The filter removes columns whose body cells have identical normalized text, even when their links differ. This favors columns whose values distinguish rows. For example, a country repeated in every row can still help a reader distinguish cities with the same name. The filter also removes columns that are more than half empty, contain file, help or project-page markers, or contain only Wikidata item identifiers in their populated cells. A blank, a hyphen or the literal \texttt{None} counts as empty.
+
+Next, the filter drops body rows that are more than half empty or have at least two unlinked cells containing the substring \emph{total} in the retained columns. It also drops a row with at least two retained cells when all their trimmed texts are identical and their links identify at most one normalized article title. Before resolving entities, the pipeline can remove repeated campaign buttons from unheaded election layouts. It drops a row if a retained cell displays a Wikidata item identifier and contains a direct Wikidata item link. Column and row selections are applied consistently to text, links, headers and related evidence. Filtering rows can leave a retained column constant.
+
+At extraction and after filtering, at least one body column must contain at least three retained links. After the initial cell-resolution pass, the generator checks the threshold again using cells assigned a Wikidata item or \nil{}. This third check precedes column typing and subsequent row-based item inferences. The Miami filter retains body rows 0--4 and columns 0--5. Four columns meet the three-link threshold, including the League column omitted from Figure~\ref{fig:miami}.
+
+\begin{mammowalkthrough}{mammoCea}{Miami after row and column filtering}
+\begin{tabularx}{\linewidth}{L{.34\linewidth}*{6}{>{\centering\arraybackslash}X}}
+\toprule
+\rowcolor{mammoCea!6!white}
+\tableheading[mammoCea]{Column index} & 0 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Links at extraction & 5 & 5 & 0 & 5 & 5 & 1\\
+Links after filtering & 5 & 5 & 0 & 5 & 5 & 1\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
 
 \subsection{Cell decisions and the target set}
-For a Wikipedia link the resolver normalizes the title, checks the page catalog and looks for a unique Wikidata match. It can follow redirects, preserve an intentional redirect's own item, or use section-specific evidence to distinguish a mention from its host article. Ambiguous candidates can be resolved using type agreement with other cells. Some unlinked cells acquire an item through independent row evidence. For example, a country of origin can be recovered when the displayed name and the subject's unique \pid{P495} value agree.
+For a retained Wikipedia link, the resolver decodes percent escapes and HTML character references, standardizes whitespace, underscores and Unicode composition, and separates the article title from its section anchor. Section anchors remain case-sensitive after normalization. The title catalog follows redirects across shards. A unique sitelink supplies a direct candidate, and a redirect with its own item can preserve that item when its title matches the item's label or an alias. A retained direct link to Wikidata can supply an item already present in the index.
 
-A missing unprefixed article title under the complete-snapshot rules can produce \nil{}. Conflicting title evidence or an existing page without a supported item can instead leave a link unresolved. A \nil{} label concerns the Wikipedia target at the chosen snapshot. The referent might still have a Wikidata item.
+An exact section-specific redirect or other corroborating evidence may identify the displayed referent. If section evidence leaves the referent uncertain, the host article's item can remain a candidate. The resolver applies checks for lists, disambiguation pages and selected column roles.
 
-All coordinates use zero-based indices and exclude header rows. The exporter selects an entire body column for CEA if at least one cell contains an item or \nil{} outside the designated row, transfer and unlinked review statuses. Otherwise, it selects only positions containing a link or an assignment. A selected cell without an item or \nil{} receives \unknown{}. This rule can produce many unlinked targets in a sparsely linked column, as in the championship example.
+Title repair can remove comments and direction marks or restore a title from recognized markup, such as a template that renders an okina or a link pipe. The displayed value, verified section or column role must corroborate the repair before the resolver assigns an item. Independently resolved types from the same column can identify a candidate with uniquely strongest positive type support. Role checks can recover a rugby position named in a linked section or a country of origin when the displayed name and row subject's unique \pid{P495} value agree. Venue recovery can combine a graph statement with a matching explicit link elsewhere in the column. The per-cell resolution status records the resulting evidence category.
 
-\subsection{Contextual review of ambiguous cells}
-We inspected cases flagged by conflicting links, repeated names and mismatches between an item and its column heading. A link can resolve exactly and still identify the wrong referent. For example, in a table of video games, \emph{Made in Spain} in a developer column denotes a studio, whereas the linked article describes a mark of origin.\footnote{See the Developer column of \texttt{enwiki-1013589-1}, the \href{https://www.mobygames.com/company/5609/made-in-spain/}{MobyGames company credits} and the \href{https://en.wikipedia.org/wiki/Made_in_Spain}{linked article}.} We recorded judgments at individual table, row and column coordinates. They apply only to the input archive identified in the supplement.
+The software can optionally resolve an ambiguity using local model weights in GGUF format. After type checks, the model can choose among two to twelve indexed candidates. It receives the cell text, the heading and caption when available, candidate labels and descriptions, and up to four examples from linked cells in the same column. Its response is constrained to one candidate identifier or \texttt{NONE}. The source generator ran with this resolver disabled.
 
-For each replacement we checked the item's direct type list against another occurrence in the input. We kept the original link field for provenance. A corrected item cannot donate to another row or vote for a property. Where the intended item remained uncertain, we left the cell unassigned. We cleared class candidates, selected classes and incident properties for the affected columns because the archive lacks the graph evidence needed to repeat those decisions. We then recomputed the task targets.
+\paragraph{Absent titles and unresolved cells.}
+In a catalog declared complete, a missing normalized article title can produce \nil{} if the title contains no colon and is absent from the snapshot-conflict list. A conflicting title or a redirect with no resolvable endpoint stays unresolved. With a partial catalog, an indexed sitelink may still supply a candidate for a title absent from the local dump. An existing article without a supported item stays unresolved. The \nil{} label records the absence of an eligible Wikipedia title, even when the mention has a plausible Wikidata referent.
 
-\subsection{Transferring an item within a column}
-We group equal body values within a column after Unicode NFC normalization and whitespace collapse, preserving case. We require at least three characters and one letter, excluding placeholders such as \emph{Unknown} and \emph{TBD}. Consecutive identical values form a single run, since expanding a row span can create several copies of one link.
+CEA target selection is a separate export decision. In the initial export, a qualifying item or \nil{} label makes the entire body column a target. The rule excludes items with designated row-inference statuses from that trigger. The corrected export also excludes transferred items and items assigned by review to unlinked cells. In a column without a qualifying label, the exporter targets only cells with a retained link or an assignment. A targeted cell without an item or \nil{} receives \unknown{}. In Miami, one link-based item makes all five championship cells targets. The four unlinked cells receive \unknown{}, and the literal year column stays outside the task.
 
-Every linked occurrence of the value must point directly to the same item, with a normalized article title equal to the displayed value and no section fragment. A redirect, unresolved link, \nil{} or conflicting item blocks transfer. We require two separate linked runs. One linked run suffices for a multiword name when every donor lists human (\qid{Q5}) as a direct type. In either case we block a transfer from an all-human set of donors if the final heading names a role such as \emph{Birthplace}, \emph{City} or \emph{Manufacturer}. We match a fixed list of English headings after case folding and whitespace normalization.
-
-Only a cell marked unlinked, with an empty item and link in a run containing no links, can receive the item. The rule copies the first donor's direct types, leaves the link empty and records \texttt{column\_repeat}. The donor already makes the entire column a CEA target. We perform this step after class selection and exclude transfers from property voting.
-
-For example, row 6 of the Player column in \texttt{enwiki-12196481-8} links the name Sparky Lyle to \qid{Q7573735}. Row 10 repeats the name without a link. The exact title and direct human type allow the second mention to inherit the item.
+\begin{mammowalkthrough}{mammoCea}{Miami CEA output}
+The dash denotes a cell outside the task. The body contains 21 Wikidata item assignments, four \unknown{} labels, zero \nil{} labels and five cells outside the CEA target set.\par\smallskip\noindent
+\begin{tabularx}{\linewidth}{r Y Y Y Y Y Y}
+\toprule
+\rowcolor{mammoCea!6!white}
+\tableheading{Row} & \tableheading{Club} & \tableheading{Sport} & \tableheading{Area since} &
+\tableheading{League} & \tableheading{Venue} & \tableheading{League titles}\\
+\midrule
+0 & \qid{Q223243} & \qid{Q41323} & \textemdash & \qid{Q1215884} & \qid{Q864339} & \unknown{}\\
+1 & \qid{Q204623} & \qid{Q41466} & \textemdash & \qid{Q1215892} & \qid{Q795526} & \unknown{}\\
+2 & \qid{Q169138} & \qid{Q5372}  & \textemdash & \qid{Q155223} & \qid{Q420129} & \unknown{}\\
+3 & \qid{Q652879} & \qid{Q5369}  & \textemdash & \qid{Q1163715} & \qid{Q1368138} & \unknown{}\\
+4 & \qid{Q16844931} & \qid{Q2736} & \textemdash & \qid{Q18543} & \qid{Q17018920} & \qid{Q132816720}\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
 
 \subsection{Column classes}
-The general type rule combines direct instance-of statements (\pid{P31}) with ancestors up to three subclass-of steps (\pid{P279}) away. Each cell contributes at most one vote per class. For a column with $n$ body rows the default coverage threshold is
+The general type rule combines direct instance-of statements (\pid{P31}) with ancestors up to three subclass-of steps (\pid{P279}) away. Each cell contributes at most one vote per class. For a column with \(n\) body rows, a candidate needs support from at least \(\lceil n\tau(n)\rceil\) rows, where
 \begin{equation}
  \tau(n)=\min\left(1,\,0.6+\frac{0.4}{\max(n-2,1)}\right).
  \label{eq:threshold}
 \end{equation}
-For five rows this requires four supporting cells. With repeated items and at least three distinct linked items, at least half of the distinct items must also support a candidate. The generator favors eligible directly attested classes and can refine a class to a more specific one while preserving its supporting cells.
+The rule requires all three rows in a column of three, at least four of five, or at least seven of ten. When items repeat and the column has at least three distinct assigned items, at least half the distinct items must also support a candidate. The cell record retains the original direct type evidence. An exported candidate must exist in the index.
 
-The implementation also handles sparse columns and role-specific evidence. For instance, occupation statements can refine a human class in an actor column. Some item inferences occur after class selection. The final per-cell type lists therefore show evidence available to a reader of the archive, while reconstructing the selection decision also requires the hierarchy, the order of operations and any role-specific rules.
+\paragraph{Choosing among eligible classes.}
+A class is direct when at least one cell supplies it through \pid{P31}. A class reached only by following \pid{P279} from direct types is inherited. Among eligible direct classes the selector ranks by row coverage, then by the number of distinct ancestors. If only inherited classes qualify, it ranks by ancestor count and then coverage. A remaining tie favors the smaller numeric item identifier. The ancestor count follows the full hierarchy, while each cell's votes follow at most three subclass steps.
+
+\begin{mammowalkthrough}{mammoCta}{Illustrative CTA ranking for a five-row column}
+Suppose classes \(A\) and \(B\) have two and six distinct ancestors, respectively, and neither is a subclass of the other. Both classes reach the four-row threshold in each case.\par\smallskip\noindent
+\begin{tabularx}{\linewidth}{L{.21\linewidth} c c Y}
+\toprule
+\rowcolor{mammoCta!6!white}
+\tableheading{Evidence} & \tableheading{Rows for \(A\)} & \tableheading{Rows for \(B\)} & \tableheading{Selection}\\
+\midrule
+Both direct & 5/5 & 4/5 & \(A\) covers more rows.\\
+Both direct & 4/5 & 4/5 & \(B\) has more ancestors at equal coverage.\\
+Both inherited & 5/5 & 4/5 & \(B\) has more ancestors, the first criterion for inherited classes.\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
+
+The selector can refine its choice if a single most-specific eligible subclass preserves every supporting cell. Suppose five of six items are typed as \emph{soccer team} and one only as \emph{sports team}. Both classes clear the 70\% threshold for six rows. The selector retains the broader class to keep the sixth row's evidence.
+
+If the full-column rule yields no class, the selector can exclude rows whose item field is empty and whose cell text is a recognized missing-value marker, then recompute the threshold. A sparse-column candidate still needs at least three distinct supporting items whose cell text contains a letter and matches an indexed label or alias of the item. In literal year columns, recognized annual-event links are excluded from voting. Role checks can use occupation statements (\pid{P106}) in actor columns, language statements (\pid{P364}) for linked films and composer statements (\pid{P86}) in film credits. Each retained column receives a CTA target. The export writes \unknown{} if no class was selected.
+
+The generator can add certain cell items after the table-level class selection. These row-based rules infer, for example, a country of origin, a film or a venue from other evidence in the same row. Their statuses make those items ineligible as endpoints in the subsequent CPA vote. An exact replay of class selection requires the input evidence at the time of selection, the class hierarchy and the applicable role rules.
+
+\begin{mammowalkthrough}{mammoCta}{Miami CTA output}
+\begin{tabularx}{\linewidth}{Y Y Y Y Y Y}
+\toprule
+\rowcolor{mammoCta!6!white}
+\tableheading{Club (0)} & \tableheading{Sport (1)} & \tableheading{Area since (2)} &
+\tableheading{League (3)} & \tableheading{Venue (4)} & \tableheading{League titles (5)}\\
+\midrule
+Sports team\newline\qid{Q12973014} & Sport\newline\qid{Q349} & \unknown{} &
+Professional sports league\newline\qid{Q15991290} & Stadium\newline\qid{Q483110} & \unknown{}\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
 
 \subsection{Directed properties}
-For each pair of columns the generator forms distinct ordered pairs of items that co-occur in a body row. It excludes property-derived assignments to avoid using a graph statement to supply the evidence for its own prediction. It also excludes a generic basketball guard assignment that could obscure a more specific position. An ordered pair can vote for multiple properties. A pair with no matching statement still contributes to the denominator.
+MammoTab~25 selected the most frequent predicate among the relations retrieved via LamAPI \citep{Avogadro2023LamAPI,Cremaschi2026MammoTab25}. For each pair of columns, the alpha generator collects rows with eligible Wikidata items at both endpoints. It evaluates the two directions separately and counts repeated item pairs once per direction. Property-derived cell assignments are excluded to avoid circular evidence. Generic basketball guard assignments are also excluded because they can obscure a more specific position. Each eligible pair can vote once for each indexed property connecting the items in that direction. Pairs with no matching statement still contribute to the denominator.
 
-The generator requires at least two distinct pairs, a strict majority and a unique lead. Header and context checks can veto a candidate, for example when a birthplace property conflicts with a constituency heading. A specific exception resolves a unanimous tie between participant and winner in favor of winner for an event and gold medalist in an Olympic summary. The export lists only assigned directions. Absence of the reverse direction leaves its status open.
+The baseline requires at least two distinct pairs, a strict majority and a unique lead. With five pairs, a property with three votes qualifies if every other property has at most two. The same pair can support several properties, so two properties can tie at three votes and the baseline abstains. Header and context checks can veto a candidate when its meaning conflicts with the column role. For example, a birthplace statement can connect a person to a place that the table identifies as a constituency.
 
-\subsection{When a column role conflicts with a label}
-A link to a tournament section can identify the host article even when the displayed value denotes a group or round. In a \emph{Group} or \emph{Round} column we withhold the season class \qid{Q27020041} if all typed cells have recognized phase labels matching their section links and distinct labels and sections share one directly season-typed article and item. A dedicated group type blocks the exclusion. The candidate list remains available.
+\paragraph{Resolving a tie in Olympic results.}
+A narrow exception applies to chronological summaries of the Summer and Winter Olympics in English Wikipedia. Consider a table headed \emph{Event} and \emph{Gold medalist(s)} in a chronological summary. If each of two distinct event--athlete pairs supports both \emph{participant} (\pid{P710}) and \emph{winner} (\pid{P1346}), the heading identifies the athlete as the winner and the selector assigns \pid{P1346} from event to athlete. The two properties must be the only unanimously supported properties. A generic competitor heading, a third unanimously supported property, or an additional pair that supports neither would leave this example unresolved. Contextual checks still apply.
+
+The index omits statement qualifiers such as start and end times. For a season or event table, semantic verification therefore also requires checking when the statement applies. The task files list assigned directions. The status of an absent reverse direction remains open.
+
+\begin{mammowalkthrough}{mammoCpa}{Miami CPA output}
+The export contains six ordered assignments. Section~\ref{sec:prior-audits} reports a graph replay from the earlier archive for the two Club--Venue directions.\par\smallskip\noindent
+\begin{tabularx}{\linewidth}{L{.40\linewidth} L{.14\linewidth} Y}
+\toprule
+\rowcolor{mammoCpa!6!white}
+\tableheading{Directed column pair} & \tableheading{Property ID} & \tableheading{Property label}\\
+\midrule
+Club (0) \(\to\) Sport (1) & \pid{P641} & sport\\
+Club (0) \(\to\) League (3) & \pid{P118} & league or competition\\
+Club (0) \(\to\) Venue (4) & \pid{P115} & home venue\\
+League (3) \(\to\) Sport (1) & \pid{P641} & sport\\
+Venue (4) \(\to\) Club (0) & \pid{P466} & occupant\\
+Venue (4) \(\to\) Sport (1) & \pid{P641} & sport\\
+\bottomrule
+\end{tabularx}
+\end{mammowalkthrough}
+
+\subsection{Refining the audited archive}
+\label{sec:archive-refinement}
+The refinement pass takes \nolinkurl{mammotab_dataset_en_2026-11-01-audited.zip} and its stored table text, links, resolution statuses, type evidence and directed properties. The supplementary \nolinkurl{anc/report.json} identifies this input ZIP and records the SHA-256 digests of the ZIP, the correction ledger and the accompanying type evidence and type groups. Section~\ref{sec:prior-audits} describes the separate historical precision archive.
+
+The recorded cell decisions precede automatic transfers. The transfer and label checks run across the full audited input (Figure~\ref{fig:refinement}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1pt, y=1pt,
+    refinement step/.style={
+      draw=mammoLine, fill=mammoTint, rounded corners=3pt, align=left,
+      font=\footnotesize\sffamily, text=mammoInk, inner xsep=7pt, inner ysep=6pt
+    },
+    refinement branch/.style={refinement step, text width=177pt, minimum height=44pt},
+    refinement main/.style={refinement step, text width=305pt},
+    refinement flow/.style={draw=mammoText, line width=0.75pt, -{Stealth[length=4pt,width=3.5pt]}}
+  ]
+  \node[refinement branch] (input) at (109,0) {\textbf{Audited English ZIP}\\
+    Stored tables, links, cell items, column classes and directed properties.};
+  \node[refinement branch] (ledger) at (337,0) {\textbf{Correction ledger and type evidence}\\
+    Recorded cell decisions tied to the input archive's SHA-256 digest.};
+  \node[refinement main,draw=mammoCea!51!white,fill=mammoCea!7!white] (review) at (223,-60) {
+    \textbf{\textcolor{mammoCea}{Apply the recorded cell decisions}}\\
+    Replace or withhold the item, preserve its link and withdraw affected CTA and CPA labels.};
+  \node[refinement branch,draw=mammoCea!51!white,fill=mammoCea!7!white] (transfer) at (109,-125) {
+    \textbf{\textcolor{mammoCea}{Transfer items within columns}}\\
+    Fill eligible cells using agreeing links in the same column.};
+  \node[refinement branch] (roles) at (337,-125) {
+    \textbf{Withhold conflicting labels}\\
+    Check \textcolor{mammoCta}{CTA} using phase labels and section links. Check \textcolor{mammoCpa}{CPA} using column roles.};
+  \node[refinement main] (output) at (223,-192) {\textbf{Write the corrected SemTab archive}\\
+    Keep the table CSVs and regenerate task targets and labels using the refined records.};
+  \node[refinement main] (check) at (223,-247) {\textbf{Check the archive and task files}\\
+    Compare the changes and verify that the replay reproduces the stored exports.};
+
+  \draw[refinement flow] (input.south) -- (input.south |- review.north);
+  \draw[refinement flow] (ledger.south) -- (ledger.south |- review.north);
+  \draw[refinement flow] (review.south) -- (223,-96) -| (transfer.north);
+  \draw[refinement flow] (223,-96) -| (roles.north);
+  \draw[refinement flow] (transfer.south) -- (transfer.south |- output.north);
+  \draw[refinement flow] (roles.south) -- (roles.south |- output.north);
+  \draw[refinement flow] (output.south) -- (check.north);
+\end{tikzpicture}
+\caption{Refinement starts from the audited ZIP and the recorded review decisions. The transfer and label checks use archived evidence. Re-export projects the revised CEA and CTA records and the surviving CPA directions into the SemTab task files. Section~\ref{sec:design} describes the file and coordinate checks.}
+\label{fig:refinement}
+\end{figure}
+
+\paragraph{Contextual review of ambiguous cells.}
+We inspected cases flagged by conflicting links, repeated names and mismatches between an item and its column heading. A link can resolve exactly and still identify the wrong referent. For example, in a table of video games, \emph{Made in Spain} in a developer column denotes a studio, whereas the linked article describes a mark of origin.\footnote{%
+See the Developer column of \texttt{enwiki-1013589-1}. MobyGames lists the studio's credits.\newline
+\url{https://www.mobygames.com/company/5609/made-in-spain/}\newline
+Wikipedia article linked in the table.\newline
+\url{https://en.wikipedia.org/wiki/Made_in_Spain}} The review ledger records decisions for \res{reviewed_cells} cells in \res{review_tables} tables by table identifier and body coordinates. The decisions apply to the checksum-bound input archive.
+
+For each replacement we checked the item's direct type list against another occurrence of that item in the input. We preserved the original link field and left the item unassigned when the intended referent remained uncertain. In columns affected by cell review, we cleared class candidates, selected classes and CPA directions that involved those columns. Recomputing those labels requires the original graph evidence. Items assigned by review are ineligible as transfer donors and as endpoints when reconstructing CPA eligibility.
+
+\paragraph{Transferring an item within a column.}
+We group equal body values within a column after Unicode NFC normalization and whitespace collapse, preserving case. We require at least three characters and one letter, excluding placeholders such as \emph{Unknown} and \emph{TBD}. Consecutive identical values form a single run, since expanding a row span can create several copies of one link.
+
+Every linked occurrence of the value must point directly to the same item, with a normalized article title equal to the displayed value and no section fragment. A redirect, unresolved link, \nil{} or conflicting item blocks transfer. We require two separate linked runs. One linked run suffices for a multiword name when every donor lists human (\qid{Q5}) as a direct type. In either case we block a transfer from an all-human set of donors if the final heading names a role such as \emph{Birthplace}, \emph{City} or \emph{Manufacturer}. We match a fixed list of English headings after case folding and whitespace normalization.
+
+Only a cell marked unlinked, with an empty item and link in a run containing no links, can receive the item. The rule copies the first donor's direct types, leaves the link empty and records \texttt{column\_repeat}. The donor already makes the entire column a CEA target. The transfer fills a CEA assignment while preserving the stored column class. Transferred items are excluded when reconstructing eligible pairs for the CPA evidence analysis.
+
+For example, row 6 of the Player column in \texttt{enwiki-12196481-8} links the name Sparky Lyle to \qid{Q7573735}. Row 10 repeats the name without a link. The exact title and direct human type allow the second mention to inherit the item.
+
+\paragraph{Withholding conflicting labels.}
+A link to a tournament section can identify the host article even when the displayed value denotes a group or round. In a \emph{Group} or \emph{Round} column, the phase check can withhold the season class \qid{Q27020041}. Every typed cell must have a recognized phase label matching its section link. Distinct phase labels and sections must resolve to the same article and item, and that item must have a direct season type. Evidence of a dedicated group type blocks the exclusion. The candidate list remains available.
 
 We also withhold place of birth (\pid{P19}) for a final heading of \emph{Residence} or \emph{District home} unless the header path mentions birth. In film tables with a title column, a director paired with \emph{Production country} supplies no citizenship label (\pid{P27}). We check six further properties for incompatible roles. For example, first and second place in a competition provide no evidence of diplomatic relations between the countries (\pid{P530}). Similarly, a column of opponents in a record of both wins and losses cannot consistently denote the winner (\pid{P1346}). These checks combine headings, table layout and, for selected rules, row values or article titles. They suppress assignments without proposing an alternative property.
+
+\paragraph{Re-export and verification.}
+The re-export recalculates CEA targets from the revised cells, reads the remaining CTA classes and emits the surviving CPA directions. The corrected ZIP preserves all \res{tables} body CSVs from the audited input. The replay checks that the corrected records reproduce the table exports and all six task files. A separate comparison checks the changes against the review decisions and rules. For the six additional properties, it uses a fixed list of expected coordinates. Section~\ref{sec:design} gives the verification method and Section~\ref{sec:results} reports the observed changes.
+
+\pagebreak[3]
+\section{Dataset format and profile}
+\label{sec:dataset}
+
+\subsection{Table files and task coordinates}
+\label{sec:task-files}
+Each table has a comma-separated values (CSV) file in \texttt{tables/} and a JSON record in \texttt{json/} with the same identifier. The CSV lists body rows under \texttt{col0}, \texttt{col1}, and so on. The JSON preserves source identifiers, cleaned headers and captions. Its aligned matrices store text, links, resolution statuses, item IDs and direct types. Tags identify named-entity (\texttt{NE}) and literal (\texttt{LIT}) columns and give literal types. The \texttt{col\_type\_perfect} field stores selected CTA classes.
+
+For each task, the export writes a headerless target CSV in \texttt{target/} and a matching headerless annotation CSV in \texttt{gt/}. Each target row gives the table ID and zero-based coordinates in the filtered table. CEA uses body row and column, CTA uses column, and CPA uses subject column followed by object column. The annotation row appends a label. CEA and CTA encode assigned QIDs as Wikidata entity IRIs, while CPA uses bare property IDs. The JSON stores bare QIDs. CEA can also emit \nil{} or \unknown{}, and CTA can emit \unknown{}.
+
+The CEA target \texttt{enwiki-53846-7,4,1} selects \emph{Soccer} in the fifth body row and second column (Figure~\ref{fig:miami}). In the parsed record from \nolinkurl{json/enwiki-53846-7.json}, the matrices include one source header row. Body row~4 therefore maps to JSON row~5.
+\begin{verbatim}
+json_row = len(record["header"]) + 4
+assert record["text"][json_row][1] == "Soccer"
+assert record["entity"][json_row][1] == "Q2736"
+\end{verbatim}
+The corresponding examples from \texttt{gt/} assign the \emph{Soccer} item, the class for Sport and \emph{home venue} from Club to Venue.\par\smallskip\noindent
+\begin{tabular}{@{}l@{\hspace{1em}}l@{}}
+\tableheading[mammoCea]{CEA} & \verb|enwiki-53846-7,4,1,http://www.wikidata.org/entity/Q2736|\\
+\tableheading[mammoCta]{CTA} & \verb|enwiki-53846-7,1,http://www.wikidata.org/entity/Q349|\\
+\tableheading[mammoCpa]{CPA} & \verb|enwiki-53846-7,0,4,P115|\\
+\end{tabular}
+
+\subsection{Corpus and task coverage}
+This profile describes \nolinkurl{mammotab_dataset_en_2026-11-01-corrected.zip}. It contains \res{tables} tables, \res{rows} body rows, \res{columns} columns and \res{cells} body cells. Of the tables, \res{with_header} retain a source header and \res{with_caption} have a caption. The export excludes surrounding article text. The earlier precision archive (Section~\ref{sec:prior-audits}) had tables with 3 to 5,241 body rows and 1 to 1,000 columns. Its structural tags identified 5,373,189 named-entity columns and 3,591,343 literal columns.
+
+\begin{table}[!ht]
+\caption{Task coverage in the corrected archive. \emph{Distinct IDs} gives the number of unique assigned identifiers. Each CPA target has an assigned property. Dashes mark inapplicable labels.}
+\label{tab:profile}
+\mammotablayout
+\begin{tabularx}{\linewidth}{Yrrrrr}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Unit} & \tableheading{Targets} & \tableheading{Assigned} & \tableheading{Distinct IDs} & \tableheading{\nil} & \tableheading{\unknown}\\
+\midrule
+\rowcolor{mammoCea!5!white}
+\tableheading[mammoCea]{Cell (CEA)} & \res{CEA} & \res{items} & \res{distinct_items} & \res{nil} & \res{unknown}\\
+\rowcolor{mammoCta!5!white}
+\tableheading[mammoCta]{Column (CTA)} & \res{CTA} & \res{typed} & \res{classes} & --- & \res{untyped}\\
+\rowcolor{mammoCpa!5!white}
+\tableheading[mammoCpa]{Directed pair (CPA)} & \res{CPA} & \res{CPA} & \res{properties} & --- & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+CEA targets cover \res{CEA_pct} of body cells, and \res{items_pct} of targets receive a Wikidata item. CTA assigns a class to \res{typed_pct} of columns. CPA assigns at least one property in \res{tables_with_cpa_pct} of tables. Pair-level coverage requires a count of eligible directions.
 
 \section{Evaluation design}
 \label{sec:design}
@@ -322,18 +837,19 @@ The validation pages contain \res{test_direct} item-bearing cells resolved by ti
 \label{tab:transfer}
 \mammotablayout
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\begin{tabularx}{\linewidth}{Yrrrr}
 \toprule
+\rowcolor{mammoTint}
 \tableheading{Linked evidence} & \tableheading{Predictions} & \tableheading{Disagreements} & \tableheading{Agreement} & \tableheading{Transfers}\\
 \midrule
-\rowcolor{mammoTint}
-\multicolumn{5}{l}{\tableheading{Development pages}}\\
+\rowcolor{mammoCea!8!white}
+\multicolumn{5}{l}{\tableheading[mammoCea]{Development pages}}\\
 Two or more runs & \res{dev_two_canonical_row}\\
 One run, personal name & \res{dev_person_row}\\
 Both branches & \res{dev_selected_row}\\
 \midrule
-\rowcolor{mammoTint}
-\multicolumn{5}{l}{\tableheading{Validation pages}}\\
+\rowcolor{mammoCea!8!white}
+\multicolumn{5}{l}{\tableheading[mammoCea]{Validation pages}}\\
 Two or more runs & \res{test_two_canonical_row}\\
 One run, personal name & \res{test_person_row}\\
 Both branches & \res{test_selected_row}\\
@@ -349,30 +865,15 @@ The personal-name branch accounts for most transfers to cells marked unlinked. T
 
 Of \res{test_selected_fills} transfers on validation pages, \res{same_header_witnessed} (\res{same_header_coverage}) have an explicit counterpart under the same heading in another table on the page. All counterparts agree in \res{same_header_all_agree} cases (\res{same_header_agreement}), \res{same_header_mixed} have mixed evidence and \res{same_header_all_disagree} have only conflicting evidence. Dropping the heading requirement gives \res{text_only_witnessed} comparable cases, of which \res{text_only_all_agree} (\res{text_only_agreement}) show unanimous agreement. Most transfers have no such check.
 
-\subsection{Corpus and task coverage}
-The export contains \res{tables} tables, \res{rows} body rows, \res{columns} columns and \res{cells} body cells. Of the tables, \res{with_header} include a header and \res{with_caption} include a caption. Every table CSV and JSON record matched its serialized counterpart. The six task files matched their archived digests, and the coordinate check covered \res{targets} records across the three tasks without a duplicate or mismatch. Agreement for CPA tests the handling of the supplied assignments, since the archive provides properties without the underlying graph votes.
-
-\begin{table}[!ht]
-\caption{Coverage by task. IDs denote items, classes or properties. Dashes mark inapplicable labels. CPA targets include only assigned directions.}
-\label{tab:profile}
-\mammotablayout
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
-\tableheading{Unit} & \tableheading{Targets} & \tableheading{Assigned} & \tableheading{Distinct IDs} & \tableheading{\nil} & \tableheading{\unknown}\\
-\midrule
-Cell & \res{CEA} & \res{items} & \res{distinct_items} & \res{nil} & \res{unknown}\\
-Column & \res{CTA} & \res{typed} & \res{classes} & --- & \res{untyped}\\
-Directed pair & \res{CPA} & \res{CPA} & \res{properties} & --- & ---\\
-\bottomrule
-\end{tabular*}
-\end{table}
+\subsection{Coverage and the effects of refinement}
+Every table CSV and JSON record matched its serialized counterpart. The six task files matched their archived digests, and the coordinate check covered \res{targets} records across the three tasks without a duplicate or mismatch. Agreement for CPA tests the handling of the supplied assignments, since the archive provides properties without the underlying graph votes.
 
 \paragraph{Cells.}
 Contextual review covers \res{reviewed_cells} cells in \res{review_tables} tables. It assigns replacement items to \res{reviewed_link} cells with links and \res{reviewed_unlinked} without links, leaving \res{reviewed_abstain} unassigned. These decisions are separate from the automatic transfers.
 
 The automatic rule assigns \res{selected_fills} items across \res{tables_with_fills} tables. This amounts to \res{fills_pct} of all CEA targets with an empty link and no assignment after review and before transfer, including those without a usable donor. Of the transfers, \res{person_fills} use one linked run and \res{two_canonical_fills} use multiple runs.
 
-CEA targets cover \res{CEA_pct} of body cells. Among targets, \res{items_pct} have an item, \res{nil_pct} carry \nil{} and \res{unknown_pct} carry \unknown{} (Table~\ref{tab:profile}). There are \res{item_linked} assignments with a retained link and \res{item_unlinked} without one. The \texttt{redirect} status alone accounts for \res{redirects} assignments.
+Among CEA targets, \res{nil_pct} carry \nil{} and \res{unknown_pct} carry \unknown{} (Table~\ref{tab:profile}). There are \res{item_linked} item assignments with a retained link and \res{item_unlinked} without one. The \texttt{redirect} status alone accounts for \res{redirects} assignments.
 
 Of the \res{unknown} abstentions, \res{unknown_unlinked} (\res{unknown_unlinked_pct}) have no retained link. The remaining \res{unknown_linked} (\res{unknown_linked_pct}) have one. Treating every abstention as an unresolved hyperlink would therefore combine two very different populations.
 
@@ -398,19 +899,20 @@ Table~\ref{tab:shift} shows the change in label composition under each filter. T
 \label{tab:shift}
 \mammotablayout
 \setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\begin{tabularx}{\linewidth}{Yrrrrr}
 \toprule
+\rowcolor{mammoTint}
 \tableheading{Selection rule} & \tableheading{Records} & \tableheading{Retained} & \tableheading{Labels} & \tableheading{Top ten} & \tableheading{TV}\\
 \midrule
-\rowcolor{mammoTint}
-\multicolumn{6}{l}{\tableheading{Column types}}\\
+\rowcolor{mammoCta!8!white}
+\multicolumn{6}{l}{\tableheading[mammoCta]{Column types (CTA)}}\\
 All assigned & \res{cta_all_row}\\
 At least one direct match & \res{cta_any_row}\\
 $D_j\geq\tau(n)$ & \res{cta_threshold_row}\\
 $D_j=1$ & \res{cta_full_row}\\
 \midrule
-\rowcolor{mammoTint}
-\multicolumn{6}{l}{\tableheading{Directed properties}}\\
+\rowcolor{mammoCpa!8!white}
+\multicolumn{6}{l}{\tableheading[mammoCpa]{Directed properties (CPA)}}\\
 All assigned & \res{cpa_all_row}\\
 $R_{jk}\geq 1/4$ & \res{cpa_quarter_row}\\
 $R_{jk}\geq 1/2$ & \res{cpa_half_row}\\
@@ -428,9 +930,16 @@ Requiring five distinct pairs in addition to half-row coverage changes the top-t
 
 \begin{figure}[!ht]
 \centering
-\begin{tikzpicture}[x=2.35pt,y=18pt,font=\small\sffamily]
+\begin{tikzpicture}[
+    x=2.35pt, y=18pt, font=\small\sffamily,
+    retention all/.style={fill=mammoCpa},
+    retention half/.style={fill=white,draw=mammoCpa,line width=1.15pt}
+  ]
+  \foreach \row in {2,4,6,8,10} {
+    \fill[mammoCpa!4!white] (-93,{\row-0.5}) rectangle (100,{\row+0.5});
+  }
   \foreach \tick in {0,25,50,75,100}{
-    \draw[mammoLine!60] (\tick,0.5) -- (\tick,10.5);
+    \draw[mammoLine!70!white] (\tick,0.5) -- (\tick,10.5);
     \node[anchor=north,font=\footnotesize\sffamily] at (\tick,0.45) {\tick\%};
   }
   \node[anchor=west,font=\small\sffamily\bfseries,text=mammoInk] at (-91,11.3) {Property};
@@ -440,26 +949,200 @@ Requiring five distinct pairs in addition to half-row coverage changes the top-t
     10/P175/Performer,9/P54/Sports team,8/P361/Part of,7/P3450/Sports season,
     6/P131/Administrative area,5/P102/Political party,4/P118/League,
     3/P5138/Team season,2/P57/Director,1/P17/Country}{
-    \node[anchor=west,font=\footnotesize\ttfamily,text=mammoAccent] at (-91,\y) {\id};
+    \node[anchor=west,font=\footnotesize\ttfamily,text=mammoCpa] at (-91,\y) {\id};
     \node[anchor=west] at (-75,\y) {\term};
     \node[anchor=east] at (-6,\y) {\res{\id_total}};
     \edef\lo{\csname mt@\id_full\endcsname}
     \edef\hi{\csname mt@\id_half\endcsname}
-    \draw[mammoLine,line width=1.5pt] (\lo,\y) -- (\hi,\y);
-    \fill[mammoInk] (\lo,\y) circle[radius=2.7pt];
-    \draw[fill=white,draw=mammoAccent,line width=1.2pt] (\hi,\y) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+    \draw[mammoCpa!44!white,line width=1.6pt] (\lo,\y) -- (\hi,\y);
+    \fill[retention all] (\lo,\y) circle[radius=2.7pt];
+    \draw[retention half] (\hi,\y) ++(-2.8pt,-2.8pt) rectangle ++(5.6pt,5.6pt);
   }
-  \fill[mammoInk] (-59,-1.1) circle[radius=2.7pt];
+  \fill[retention all] (-59,-1.1) circle[radius=2.7pt];
   \node[anchor=west] at (-56,-1.1) {All rows eligible};
-  \draw[fill=white,draw=mammoAccent,line width=1.2pt] (0,-1.1) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+  \draw[retention half] (0,-1.1) ++(-2.8pt,-2.8pt) rectangle ++(5.6pt,5.6pt);
   \node[anchor=west] at (3,-1.1) {At least half of rows eligible};
 \end{tikzpicture}
 \caption{Retention by property for the ten most frequent CPA labels, ordered by unfiltered assignment count. The denominator for each line is the total at left. Short labels identify properties by their Wikidata IDs.}
 \label{fig:retention}
 \end{figure}
 
-\newpage
-\section{Implications and limitations}
+\subsection{Checks on the earlier alpha archive}
+\label{sec:prior-audits}
+
+The earlier alpha archive, \nolinkurl{mammotab_dataset_en_2026-11-01-precision.zip}, contained 1,716,862 English Wikipedia tables.\footnote{%
+SHA-256 of the earlier alpha archive.\newline
+\nolinkurl{565d073e4cc8e3c22126be32a9dedc1e8cef050db271847ea3e7e573763fb9cb}} Its profile recorded 169,912,594 body cells, 43,989,461 item assignments, 1,943,239 class assignments and 551,034 directed property assignments. Its repair and validation records document the checks reported below. The analyses in the preceding subsections use the corrected archive of \res{tables} tables.
+
+\paragraph{Source repairs and reannotation.}
+The earlier archive's manifest records source-cell repairs for 787 tables. The repair overlay replaced 775 prepared tables and recovered 12 by comparing their text and links with the original wikitext. In one Italian election table, the overlay recovered the displayed party name \texttt{DC} and its link to Christian Democracy from a damaged cell parsed as \texttt{DC]]}. Four tables had supplementary source records for operations such as realigning rows and retaining party columns. The manifest identifies the repair overlay by its SHA-256 digest.
+
+The same manifest records reannotation on 233 pages. The Wikipedia XML and external title lists disagreed on 87 titles linked from 189 pages, and reconciliation moved 330 retained cells from \nil{} to unresolved. On a further 44 pages, the pipeline reconciled links from groups and rounds to broader competitions. For example, the \emph{Top 16} progress cell discussed in the introduction was relabeled \unknown{} because the earlier assignment identified the whole cup. These competition corrections changed 171 assignments in retained tables. A further 103 affected assignments belonged to excluded tables. Reapplying the eligibility rules retained 1,396 of the 1,432 tables on the 233 pages and excluded 36. Retention still required at least three items or \nil{} labels in a single body column. The release checks compared the displayed cells and source-link matrices of the 1,396 retained tables with the originals.
+
+\paragraph{Whole-archive checks.}
+The historical validator streamed the release ZIP, checked body cell text and matrix alignment across CSV and JSON files, and compared the manifest with the Wikipedia title catalog and the Wikidata index (Figure~\ref{fig:prior-validation}). It read target and annotation rows in pairs, comparing their table identifiers, coordinates and expected labels. It reported missing, extra or mismatched rows. For the Miami CTA target \texttt{enwiki-53846-7,1}, it checked that the selected class \qid{Q349} existed in the frozen index and matched the annotation CSV. The earlier report records four supporting Sport rows out of five when inherited types are included. Section~\ref{sec:example} shows the single direct match in the corrected record.
+
+In the earlier Miami CPA record, \texttt{enwiki-53846-7,0,4} ran from \emph{Club} to \emph{Venue}. Of its five distinct eligible pairs, four supported \emph{home venue} (\pid{P115}) in the index. All five reverse-direction pairs supported \emph{occupant} (\pid{P466}). Inter Miami CF and Nu Stadium contributed to the \emph{occupant} tally, and the other four club--venue pairs supplied the \emph{home venue} votes. The validator reconstructed and compared each ordered record separately.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1pt, y=-1pt,
+  validation input/.style={
+    anchor=north, fill=mammoInk, rounded corners=3pt, text=white,
+    text width=185pt, align=center, inner xsep=9pt, inner ysep=5pt,
+    font=\footnotesize\sffamily
+  },
+  validation stage/.style={
+    anchor=north, fill=mammoTint, draw=mammoLine, rounded corners=3pt,
+    text=mammoInk, text width=166pt, align=center, inner sep=5pt,
+    font=\footnotesize\sffamily
+  },
+  validation check/.style={
+    anchor=north, rounded corners=3pt, text=mammoInk, text width=90pt,
+    minimum height=54pt, align=left, inner xsep=7pt, inner ysep=5pt,
+    font=\footnotesize\sffamily
+  },
+  validation line/.style={draw=mammoLine, line width=0.65pt},
+  validation arrow/.style={validation line, -{Stealth[length=3.7pt,width=3.4pt]}}
+]
+  \node[validation input] (prior archive) at (109,0) {\textbf{Earlier alpha archive}\\
+    Table CSVs and JSON records\\Task targets and labels};
+  \node[validation input] (prior sources) at (332,0) {\textbf{Snapshot evidence}\\
+    Wikipedia title catalog and lists\\Wikidata index};
+  \node[validation stage] (prior validator) at (220.5,60)
+    {\textbf{\texttt{validate\_release.py}}};
+  \draw[validation line] (prior archive.south) |- (220.5,51) -| (prior sources.south);
+  \draw[validation arrow] (220.5,51) -- (prior validator.north);
+
+  \node[validation check,fill=mammoTint,draw=mammoLine] (prior files) at (52,111)
+    {\tableheading{Files and manifest}\\CSV/JSON alignment\\Task coordinates};
+  \node[validation check,fill=mammoCea!5!white,draw=mammoCea!38!white] (prior cea) at (164,111)
+    {\tableheading[mammoCea]{CEA and \nil{}}\\Items from JSON\\Absence in both title lists};
+  \node[validation check,fill=mammoCta!5!white,draw=mammoCta!38!white] (prior cta) at (277,111)
+    {\tableheading[mammoCta]{CTA}\\Classes from JSON\\Class IDs in graph index};
+  \node[validation check,fill=mammoCpa!5!white,draw=mammoCpa!38!white] (prior cpa) at (389,111)
+    {\tableheading[mammoCpa]{CPA}\\Distinct ordered pairs\\Property vote checks};
+
+  \draw[validation line] (prior validator.south) -- (220.5,98);
+  \draw[validation line] (52,98) -- (389,98);
+  \draw[validation arrow] (52,98) -- (prior files.north);
+  \draw[validation arrow] (164,98) -- (prior cea.north);
+  \draw[validation arrow] (277,98) -- (prior cta.north);
+  \draw[validation arrow] (389,98) -- (prior cpa.north);
+\end{tikzpicture}
+\caption{Checks recorded for the earlier 1,716,862-table alpha archive. The validator reconciled the release files, checked selected evidence in the Wikidata index and verified title absence against two English Wikipedia title lists.}
+\label{fig:prior-validation}
+\end{figure}
+
+After title reconciliation, the validator normalized the linked targets of the 2,942,156 remaining \nil{} records. It checked the 1,682,321 distinct normalized titles against published English Wikipedia main-namespace title lists dated 31 October and 1 November 2026. All were absent from both lists. A title can be absent while the intended referent has an article under another title or an item in Wikidata. Agreement with the archived JSON tests faithful export, and vote recomputation tests application of the voting rule to previously assigned entities.
+
+\paragraph{Targeted case audits.}
+Separate audits checked cases selected by task and evidence type (Table~\ref{tab:prior-audits}). The CEA and \nil{} selection excluded previously sampled pages and covered 117 pages. Its overlap with earlier rule development remains unverified. Codex examined selected referents and class assignments. Scripts checked title absence and recomputed property votes. The audit documentation leaves the model version, full instructions, blinding and handling of repeated judgments unresolved.
+
+\begin{table}[!htbp]
+\caption{Targeted audit samples and outcomes for the earlier alpha archive. CEA and \nil{} cases covered 117 Wikipedia pages in total. Class judgments were exploratory.}
+\label{tab:prior-audits}
+\mammotablayout
+\begin{tabularx}{\linewidth}{L{0.12\linewidth} L{0.22\linewidth} Y}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Audit} & \tableheading{Sample} & \tableheading{Observed outcome}\\
+\midrule
+\rowcolor{mammoCea!5!white}
+\tableheading[mammoCea]{CEA} & 77 cells with assigned items &
+Codex flagged possible referent mismatches and reported individual cases.\\
+\rowcolor{mammoCea!5!white}
+\tableheading[mammoCea]{\nil{}} & 43 cells &
+All 44 normalized titles were absent from the release catalog and both title lists.\\
+\rowcolor{mammoCta!5!white}
+\tableheading[mammoCta]{CTA} & 84 columns on 84 pages &
+Of 72 assigned classes, Codex judged 59 supported, 5 incorrect and 8 ambiguous.
+Of 12 \unknown{} cases, it judged 4 justified abstentions, 6 coverage gaps and 2 ambiguous.\\
+\rowcolor{mammoCpa!5!white}
+\tableheading[mammoCpa]{CPA} & 728 assignments in 256 tables on 246 pages &
+All assignments had a unique lead and majority support over distinct eligible pairs.
+In 255 cases (35.0\%), supporting pairs occurred in fewer than half of the body rows.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Cell referents and absent titles.}
+The CEA sample included direct links, redirects, section links and decisions based on the row. Codex compared the cell text and table context with the linked article or section and the assigned Wikidata item. Some cases drew on external sources to help identify the referent. For \emph{Port Colborne Airport}, Codex used a linked section in a list of Ontario airports to identify \qid{Q3915116} as the likely referent. For \emph{Aqualand Moravia} (\texttt{enwiki-159095-4,4,1}), the link led to an attractions section in the article on Pasohl\'avky and the export assigned the municipality's item, \qid{Q965616}. The displayed name identified the water park. Its official website listed Pasohl\'avky as the location, supporting the distinction flagged by Codex.\footnote{%
+Contact page with the water park's address.\newline
+\url{https://www.aqualand-moravia.cz/en/kontakty}}
+
+The \nil{} sample contained 14 cells with apparently absent titles, 6 whose links contained markup, 10 with sitelinks added later and 13 with exact lexical matches to Wikidata candidates. The 44 distinct titles came from the original links and their expanded markup. The linked title for the athlete Mika Muukka was absent. Codex identified \qid{Q11882580} as a possible referent. In another case, a later sitelink with the same name identified a different entity.
+
+\paragraph{Class suitability.}
+The CTA audit selected one column per page. The sample included 14 columns with broad classes, 14 with specific classes, 14 with types derived from properties associated with column roles, 30 with little usable evidence and 12 labeled \unknown{}. Codex examined the header, values, resolved entities and candidate classes. It considered a class supported when its type and specificity fit the values, incorrect when they conflicted with the values or the column role, and ambiguous when several readings remained plausible. A group or round column typed from links to an entire competition edition illustrates a possible mismatch. In the Miami \emph{Club} column, the broad class \emph{sports team} covers all five teams, and the subclass \emph{soccer team} applies only to Inter Miami CF. For \unknown{} cases, the audit distinguished justified abstentions from ambiguity and coverage gaps that left too few resolved cells for a consistent class. Table~\ref{tab:prior-audits} reports pooled judgments across these groups.
+
+\paragraph{Property votes and row coverage.}
+The CPA audit sampled 64 tables in each of four groups. The groups cover single assignments, multiple assignments without reciprocal directions, reciprocal directions with the same property, and reciprocal directions with different properties. Pooling every assignment gave more weight to tables with more properties. Each distinct ordered pair could contribute one vote to a property. Row coverage counted every row containing a supporting pair, including repeated occurrences. The audit found that 83 of the 728 assignments had support in at most one fifth of the rows, 172 in more than one fifth and fewer than half, and 473 in at least half. Exactly two pairs supported the property in 106 assignments. These pooled outcomes describe the selected assignments. Coverage by sampling group remains to be reported.
+
+In Miami, all five body rows supported \emph{sport} (\pid{P641}) from \emph{Club} to \emph{Sport} and from \emph{Venue} to \emph{Sport} in the frozen index. In the table \texttt{enwiki-218029-1} from the \emph{XCOM} article, the two eligible pairs both supported \emph{developer} (\pid{P178}) from \emph{Title} to \emph{Developer}. Those pairs occurred in two of thirteen body rows. These audit fractions count rows that supported the property. The corrected archive analysis in Section~\ref{sec:design} measures rows whose pairs were eligible to contribute evidence. Independent annotation is needed to assess whether the properties capture the relations expressed by the columns.
+
+\section{Diagnosing annotation errors with MammoTab}
+\label{sec:diagnostics}
+
+MammoTab~25 identified ten challenges in semantic table interpretation \citep[Sec.~3 and Table~2]{Cremaschi2026MammoTab25}. Table~\ref{tab:diagnostics} connects each challenge to the evidence available in MammoTab~2026 and to a test that an evaluator could carry out. The earlier audits (Section~\ref{sec:prior-audits}) illustrate how to inspect mismatches between displayed mentions and linked destinations, and how to distinguish rows eligible to vote for a property from rows that support it. The corrected archive also permits grouping assignments by recorded resolution status, direct type evidence and pair eligibility.
+
+\begin{table}[!ht]
+\caption{Evidence and proposed diagnostic checks for the ten MammoTab~25 challenges. The order follows the original comparison \citep[Table~2]{Cremaschi2026MammoTab25}.}
+\label{tab:diagnostics}
+\mammotablayout
+\begin{tabularx}{\linewidth}{L{0.22\linewidth}YY}
+\toprule
+\rowcolor{mammoTint}
+\tableheading{Challenge} & \tableheading{Available evidence} & \tableheading{Proposed check}\\
+\midrule
+\tableheading{1. Column roles} & The JSON distinguishes named-entity and literal columns and records literal types. & Compare results by role and literal type. Evaluate the selected CTA class separately.\\
+\addlinespace
+\tableheading{2. Domain heterogeneity} & At generation time, the \texttt{single\_domain} flag indicates at most two columns with a selected class. & Use the flag to select cases, then identify the domains from headers and values.\\
+\addlinespace
+\tableheading{3. Content diversity} & The table statistics distinguish matches to frequent Wikidata types from other type matches. & Sample by these counts and assess how general or specialized the content is.\\
+\addlinespace
+\tableheading{4. Limited context} & The archive retains available headers and captions. The pipeline can also extract surrounding article text. & Group cases by available context and report exactly what each system receives.\\
+\addlinespace
+\tableheading{5. Matching values to the graph} & The local index stores names and aliases. Dedicated runs can introduce lexical and numeric variants. & Compare the effects of aliases, acronyms, typos and numeric deviations separately.\\
+\addlinespace
+\rowcolor{mammoCea!5!white}
+\tableheading[mammoCea]{6. Entity disambiguation} & The record preserves retained links and resolution statuses, including redirects and section-based decisions. & Compare cases by status and adjudicate referents for homonyms.\\
+\rowcolor{mammoCea!5!white}
+\tableheading[mammoCea]{7. \nil{} detection} & \nil{} records an absent eligible Wikipedia title. The earlier audit checked titles against two published lists. & Verify title absence separately from the existence of an acceptable Wikidata item.\\
+\rowcolor{mammoCta!5!white}
+\tableheading[mammoCta]{8. Semantic class selection} & The generator uses the class hierarchy, coverage thresholds and evidence about column roles. & Check class specificity and whether abstentions are justified.\\
+\rowcolor{mammoCpa!5!white}
+\tableheading[mammoCpa]{9. Property selection} & The stored items and resolution statuses identify which ordered pairs are eligible. Recomputing votes requires the graph. & Check the intended property, direction and row coverage. Include cases with plausible properties at different levels of specificity.\\
+\addlinespace
+\tableheading{10. Table size and shape} & The table matrices give the number of body rows and columns. & Compare size and shape strata using the same inputs and evaluation criteria.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Proposed protocol for independent manual evaluation}
+\label{sec:manual-evaluation}
+
+Select new Wikipedia pages independently of rule development and correction. A diagnostic sample should cover ordinary assignments, abstentions, ambiguous names and directed properties at several levels of row coverage. Record the selection procedure and the number of pages, tables and targets in every stratum. Archive-wide estimates require a probability sample and uncertainty intervals that account for clustering by Wikipedia page. The \res{alias_n} comparisons involving hidden links to other titles provide a concrete stratum for reviewing ambiguous unlinked names.
+
+Two reviewers independently judge referents, acceptable column classes and directed properties using the archived revision, table context and matching Wikidata snapshot. Withhold the generator's labels and the exploratory Codex judgments until each reviewer has recorded the evidence, acceptable alternatives and unresolved cases. Report agreement before reconciliation, retain both original judgments and record the reason for the adjudicated outcome. Compare the adjudicated labels with the generated assignments after reconciliation.
+
+\subsection{Proposed benchmark inputs and scoring}
+\label{sec:scoring}
+
+A table-only benchmark supplies body cells, available headers and captions, and the task coordinates under opaque table identifiers. The evaluator retains links, resolution statuses and reference labels. Report settings that also disclose source links or article context separately. Compare systems on the same inputs, cases and snapshots, and keep each source article's tables in a single partition.
+
+\paragraph{Cell entities and absent titles.}
+Score a predicted item against the referents accepted by reviewers. Accept a prediction of no matching item when reviewers establish that the graph snapshot contains no matching item. Verify a \nil{} title by checking the normalized authored destination against the frozen Wikipedia title catalog. Evaluate title existence under a separately reported input setting if the system receives the destination. An absent Wikipedia title can coexist with a valid Wikidata referent.
+
+\paragraph{Column types and directed properties.}
+Compare CTA predictions with accepted classes. Report partial credit for hierarchical matches under an explicit scoring rule. For CPA, check whether reviewers accept the property in the specified direction. Agreement at the released coordinates measures the ability to reproduce the generator's assignments. Relation discovery also requires independently adjudicated candidate directions beyond the supplied CPA targets, including directions with no applicable property.
+
+\paragraph{Abstentions and denominators.}
+Include generator abstentions in semantic scoring when reviewers establish an outcome. Accept any adjudicated alternative and keep system abstentions in the denominator of overall accuracy. Report the fraction of scored targets a system answers and the separate count of cases reviewers leave unresolved.
+
+\subsection{Implications and limits of interpretation}
+\label{sec:limitations}
 
 \paragraph{Limits of link masking.}
 The same lookup determines both items in \res{test_canonical_n} of \res{test_attempts} comparisons. Agreement of \res{test_other_agreement} on the remaining references also has limited scope. Editors choose which names to link. Tables can repeat an editorial error, and the same entity can occur in both partitions. Neither subset estimates accuracy for unlinked cells.
@@ -473,29 +1156,36 @@ Scoring all \unknown{} cells together could reward reproducing the exporter's de
 Direct matches, eligible rows and distinct pairs define different evaluation populations. Reporting the target count and vocabulary of each subset would help readers interpret changes in scores.
 
 \paragraph{Scope.}
-Inspection flagged \res{warn_tables} tables with warnings and \res{review_only} with lower-priority findings alone. These counts describe the review workload. The results concern English tables that passed the link filters. Superclasses can explain a lack of direct matches, and even complete row eligibility does not establish a property for every pair.
+Inspection flagged \res{warn_tables} tables with warnings and \res{review_only} with lower-priority findings alone. These counts describe the review workload. The results concern English tables that passed the link filters. Some rules depend on English headers and templates. Other Wikipedia language editions require dedicated runs and evaluation. Articles, sitelinks and Wikidata statements change on different schedules, so dated title lists can disagree. Superclasses can explain a lack of direct type matches, and complete row eligibility still leaves each graph claim to be checked.
 
-\paragraph{Independent assessment.}
-The targeted corrections lack independent, blinded adjudication. An evaluation could sample new pages, then targets within each evidence stratum. The \res{alias_n} disagreements on links to other titles suggest prioritizing ambiguous unlinked names. Reviewers would need the source revision, captions, headers and matching graph snapshot. They should judge each case before seeing its label and record unresolved cases separately. Corpus estimates would need to account for sampling probabilities and clustering by page.
+Counts of typed columns and type frequencies can help select diagnostic cases. Headers and values provide evidence about their domain and specificity. Numeric perturbations simulate deviations in value. Differences in units of measurement, outdated values, homonyms and differences in property specificity require cases annotated for those questions.
 
 \section{Conclusion}
+\label{sec:conclusion}
 The rule assigns \res{selected_fills} items to unlinked cells. Masked agreement reaches \res{test_agreement}, but \res{test_canonical_n} of \res{test_attempts} predictions reuse the hidden title. Agreement on the other \res{test_other_n} references is \res{test_other_agreement}. Most recipients lack a comparable mention in a second table. For classes and properties, stronger evidence requirements remove entire labels. Reporting provenance, coverage and retained vocabulary clarifies which tasks a benchmark measures.
+
+The offline pipeline preserves the evidence needed to inspect how assignments were produced. The checks on the earlier alpha archive identified cases for independent review, including mentions linked to broader topics, absent link targets with plausible Wikidata referents, and properties supported by few rows. The protocol in Section~\ref{sec:manual-evaluation} describes how to turn such cases into a human-adjudicated benchmark subset.
 
 \section*{Data and code availability}
 The MammoTab generator is distributed under the GNU Affero General Public License, version~3, at \url{https://github.com/unimib-datAI/mammotab}. We analyzed \nolinkurl{mammotab_dataset_en_2026-11-01-corrected.zip} (\res{bytes} bytes). Its manifest identifies the input from version~3.0.0, rules, correction checksums and page split. The archive's SHA-256 digest is
 \begin{center}
 \footnotesize\texttt{\res{hash}}
 \end{center}
-The supplement includes aggregate counts, a replay report and an audit summary. Using Python 3.10 or later, \texttt{analysis.py} reproduces the numerical inputs to Tables~\ref{tab:transfer}--\ref{tab:shift} and Figure~\ref{fig:retention}.
+The supplement includes aggregate counts, a replay report and an audit summary. Using Python 3.10 or later, \texttt{analysis.py} reproduces the numerical inputs to Tables~\ref{tab:profile}, \ref{tab:transfer} and~\ref{tab:shift}, and Figure~\ref{fig:retention}.
 
-The full archive is separate. Given that ZIP, \texttt{check\_tasks.py} verifies all six task files. Refinement requires the input ZIP identified in the report and the matching corrections. Rebuilding from raw sources also requires the dated snapshots, index, title-conflict list, source repairs and reannotation history.
+The full archive is separate from the supplement. Its versioned public dataset identifier and redistribution terms remain to be confirmed. Given the ZIP identified above, \texttt{check\_tasks.py} verifies all six task files. Refinement requires the input ZIP identified in the report and the matching corrections.
+
+\paragraph{Regeneration from raw sources.}
+The command-line workflow uses \texttt{mammotab.py index} to build the SQLite index from the Wikidata snapshot, then \texttt{mammotab.py run} to process the 19 English Wikipedia shards with that index and \texttt{--wiki enwiki}. The complete English input uses \texttt{--complete-wiki}. The \texttt{--wikipedia-title-conflicts} option takes the recorded title-conflict list. Exact regeneration also requires pinned inputs and dependencies, the matching software revision, the source-cell repair overlay and the reannotation history. Repeating the checks on the earlier alpha archive requires its versioned validator, the two title lists, and the execution, case selection and adjudication records.
 
 \section*{Declarations}
 Marco Cremaschi is the sole author. No funding was received for this study. The author declares no competing interests. The study analyzes public Wikipedia and Wikidata content.
 
 OpenAI Codex assisted with code optimization, automated checks, contextual review of flagged cells, data analysis and manuscript preparation. The scientific writing workflow used Scientific Agent Skills \citep{Kassis2026Skills}. The source generator ran with model-assisted disambiguation disabled.
 
-\clearpage
+\begingroup
+\raggedright
 \bibliographystyle{plainnat}
 \bibliography{references}
+\endgroup
 \end{document}
