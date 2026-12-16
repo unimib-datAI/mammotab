@@ -16,9 +16,11 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from utilities import VERSION
 from utilities.augmentations import TableAugmenter
+from utilities.column_headings import align_projected_headings
+from utilities.disambiguation import POLICY, ColumnEvidence
 from utilities.extraction import extract_tables
 from utilities.semtab import export_dataset
-from utilities.tables import filter_table
+from utilities.tables import filter_table, filter_with_repair
 from utilities.wikidata_annotations import TableAnnotator
 from utilities.wikidata_index import WikidataIndex, language_for_wiki
 from utilities.wikimedia_snapshots import WikipediaCatalog, read_title_conflicts, wikipedia_pages
@@ -27,7 +29,7 @@ from utilities.wikimedia_snapshots import WikipediaCatalog, read_title_conflicts
 LOGGER = logging.getLogger(__name__)
 
 
-def extract_filtered_tables(dumps, wiki, extraction, *, country_lookup=None):
+def extract_filtered_tables(dumps, wiki, extraction, *, country_lookup=None, quality_en_2026=False):
     """Stream filtered tables with their original Wikipedia source."""
     language = language_for_wiki(wiki)
     filtered_count = 0
@@ -36,9 +38,11 @@ def extract_filtered_tables(dumps, wiki, extraction, *, country_lookup=None):
         next_report = monotonic() + 60
         for count, page in enumerate(wikipedia_pages(dump, expected_wiki=wiki), 1):
             for name, extracted in extract_tables(page, wiki, extraction, country_lookup=country_lookup):
-                filtered = filter_table(extracted, language, extraction.min_links)
+                filtered = (filter_with_repair(name, extracted, language, extraction.min_links)
+                            if quality_en_2026 else filter_table(extracted, language, extraction.min_links))
                 if filtered is not None:
                     filtered["source"] = {"wiki": wiki, "page_id": page.id, "title": page.title}
+                    align_projected_headings(filtered)
                     filtered_count += 1
                     yield name, filtered
             now = monotonic()
@@ -72,8 +76,10 @@ def _annotate_tables(tables, annotator, min_links):
 
 def run_pipeline(dumps, index_path, output, wiki, complete, extraction, augmentations, seed, llm_model=None,
                  *, catalog=None, filtered_tables=None, compressed=False, compression_level=1,
-                 wikipedia_title_conflicts=None):
+                 wikipedia_title_conflicts=None, quality_en_2026=False, no_proposals=False):
     """Export from raw dumps or filtered tables and a catalog prepared from the same dumps."""
+    if llm_model is not None and no_proposals:
+        raise ValueError("A model veto requires column proposals")
     dumps = sorted(map(Path, dumps))
     output = Path(output)
     if output.exists():
@@ -81,6 +87,8 @@ def run_pipeline(dumps, index_path, output, wiki, complete, extraction, augmenta
     if wikipedia_title_conflicts and not complete:
         raise ValueError("Title conflicts require a complete Wikipedia snapshot")
     conflicts, conflict_source = read_title_conflicts(wikipedia_title_conflicts) if wikipedia_title_conflicts else ((), None)
+    if quality_en_2026 and (wiki != "enwiki" or not complete or filtered_tables is not None or augmentations):
+        raise ValueError("The English 2026 quality profile requires complete unaugmented XML input")
     output.parent.mkdir(parents=True, exist_ok=True)
     with WikidataIndex(index_path) as index:
         if wiki not in index.wikis:
@@ -94,23 +102,42 @@ def run_pipeline(dumps, index_path, output, wiki, complete, extraction, augmenta
             augmenter = TableAugmenter(augmentations, random.Random(seed), index, language_for_wiki(wiki))
             with ExitStack() as stack:
                 disambiguator = None
-                if llm_model:
+                if llm_model is not None:
                     from utilities.disambiguation import LocalDisambiguator
 
                     disambiguator = stack.enter_context(LocalDisambiguator(
                         llm_model, index, language_for_wiki(wiki), seed,
                     ))
+                # The heading vocabulary and role checks in this policy are English.
+                elif wiki == "enwiki" and not no_proposals:
+                    disambiguator = ColumnEvidence(index, language_for_wiki(wiki))
                 if catalog is None:
                     # Read every shard first so redirects can resolve across shard boundaries.
                     catalog = stack.enter_context(WikipediaCatalog(scratch / "pages.sqlite", dumps, complete, wiki=wiki))
+                quality = None
+                if quality_en_2026:
+                    from utilities.release_quality import ReleaseQuality
+                    from utilities.title_conflicts import load_title_conflicts
+
+                    conflicts = load_title_conflicts(catalog=catalog, include_additional=True).union(conflicts)
+                    quality = ReleaseQuality(extraction.min_links, conflicts)
                 annotator = TableAnnotator(index, wiki, catalog, disambiguator, wikipedia_title_conflicts=conflicts)
                 if filtered_tables is None:
                     country_data = getattr(catalog, "country_data", None)
                     country_lookup = lru_cache(maxsize=1024)(country_data.lookup) if country_data is not None else None
-                    filtered_tables = extract_filtered_tables(dumps, wiki, extraction, country_lookup=country_lookup)
+                    filtered_tables = extract_filtered_tables(
+                        dumps, wiki, extraction, country_lookup=country_lookup, quality_en_2026=quality_en_2026,
+                    )
                 tables = _annotate_tables(filtered_tables, annotator, extraction.min_links)
                 archive = (stack.enter_context(ZipFile(archive_path, "x", ZIP_DEFLATED, compresslevel=compression_level))
                            if compressed else None)
+                if quality is not None:
+                    tables = quality.select(tables)
+                if quality is not None and disambiguator is not None:
+                    from utilities.cea_equivalences import ReviewedCEA
+
+                    reviewed = ReviewedCEA()
+                    tables = reviewed.tables(tables)
                 stats = export_dataset(tables, staging, scratch / "stats.sqlite", index, augmenter, archive=archive)
                 manifest = {
                     "version": VERSION, "wiki": wiki, "wikipedia_dumps": [dump.name for dump in dumps],
@@ -121,6 +148,12 @@ def run_pipeline(dumps, index_path, output, wiki, complete, extraction, augmenta
                     "external_context": extraction.external_context, "augmentations": augmentations, "seed": seed,
                     "llm_model": Path(llm_model).name if llm_model else None,
                 }
+                if disambiguator is not None:
+                    manifest["llm_policy" if llm_model else "column_evidence_policy"] = POLICY
+                if quality is not None:
+                    manifest["quality"] = quality.summary()
+                    if disambiguator is not None:
+                        reviewed.publish(manifest, index)
                 if conflict_source is not None:
                     manifest["wikipedia_title_conflicts"] = conflict_source
                 (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

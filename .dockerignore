@@ -13,3 +13,6 @@
 !utilities/contractions.json
 !tests/
 !tests/*.py
+!corrections/
+corrections/*
+!corrections/enwiki_20261101_*conflicts.txt

@@ -17,13 +17,14 @@ are available.
 
 ### Run in Docker
 
-The default image includes the CPU runtime for local GGUF models. Build it from
-the repository root. Store the downloaded snapshots under `dumps/` and create
+The English pipeline uses deterministic rules by default. The `slim` image
+contains everything it needs, including the disambiguation rules. Build it
+from the repository root. Store the downloaded snapshots under `dumps/` and create
 `work/` for the index and datasets. The snapshots are mounted read-only and the
 results are written with your host user ID.
 
 ```sh
-docker build -t mammotab:3.0.0 .
+docker build --target slim -t mammotab:3.0.0 .
 mkdir -p work
 
 docker run --rm --network none --user "$(id -u):$(id -g)" \
@@ -39,18 +40,18 @@ docker run --rm --network none --user "$(id -u):$(id -g)" \
   --output /work/mammotab_dataset_en /dumps/enwiki-pages-articles.xml.bz2
 ```
 
-For local disambiguation, mount the directory containing your model with
+To reproduce the optional model check, build with
+`docker build --target full -t mammotab:3.0.0-gguf .` and use that image instead.
+Mount the directory containing your model with
 `--mount "type=bind,src=$PWD/models,dst=/models,readonly"` before the image name
 and add `--llm-model /models/your-model.gguf` to the `run` arguments.
-Build a smaller image for the standard pipeline with
-`docker build --target slim -t mammotab:3.0.0-slim .`.
 
 The standalone commands use the same mounted working directory. Call them with
 `--entrypoint python` and an absolute script path such as
 `/app/mammotab_annotate.py`. Use `--entrypoint bash` for the parallel launchers.
 Run the integration tests in the image with
 `docker run --rm --network none --entrypoint python mammotab:3.0.0 -m unittest discover -s /app/tests -v`.
-To include the GGUF test, mount the model and set
+To include the GGUF test, use the full image, mount the model and set
 `-e MAMMOTAB_TEST_MODEL=/models/your-model.gguf` before the image name.
 
 ### Build a dataset
@@ -100,6 +101,23 @@ with one title per line. Use it for titles whose absence from the XML conflicts
 with independent evidence about the snapshot. Their CEA targets receive
 `UNKNOWN`. The export manifest records the file name and its SHA-256 checksum.
 
+**Quality checks for the November 2026 English edition**
+
+Use `run --complete-wiki --quality-en-2026` with the full 1 November enwiki
+XML input, the 23 November Wikidata index and no augmentations. This profile
+checks three documented structural exceptions against their source layouts,
+loads the two [title conflict lists](corrections/title_conflicts.md) and
+preserves uncertainty for disputed titles. An extra
+`--wikipedia-title-conflicts FILE` extends the bundled lists.
+
+After annotation, at least one body column must have `--min-links` Wikidata
+item assignments (default 3). Repeated items count. Headers, NIL and UNKNOWN
+do not count. The profile also excludes tables with remaining double braces
+or double square brackets, nested table markup or layout attributes in the
+text, headers or caption. The export manifest records the selection counts and the digest of the title set.
+The historical review ledger is a separate release step. The flag alone
+does not reproduce manual decisions from previous releases.
+
 The index contains direct item-valued claims at the best Wikidata rank for each
 subject and property. Build a new index at a new path when refreshing a snapshot.
 Use separate output directories for different runs. Full dumps and their indexes
@@ -113,6 +131,11 @@ Pass `--zip --output dataset.zip` to store the same dataset files in a compresse
 
 - `tables/` holds the CSV tables, and `json/` holds their metadata, aligned
   matrices, and link resolution status. CEA and CPA use zero-based body coordinates.
+  When an English table groups rows by year, `section_years` stores the year of
+  each body row and `section_year_links` records available links by year.
+  A mixed layout can supply a list of headings for an individual row in
+  `row_header_overrides`. Look up the zero-based body row as a string and use
+  the last general header row when the key is absent.
 - `gt/` and `target/` hold the CEA, CTA, and CPA CSV files. CEA and CTA use Wikidata
   item IRIs. CEA keeps retained cells with unresolved links as `UNKNOWN`.
   In English `Country of origin` columns, an unlinked cell can receive a CEA
@@ -128,6 +151,10 @@ Pass `--zip --output dataset.zip` to store the same dataset files in a compresse
   disambiguated to an industry when one `P452` claim on the linked company matches
   the displayed name. These links have status `row_p452` and are counted in
   `industry_disambiguations`. CPA uses independently resolved entity pairs.
+  For [reviewed namesakes](corrections/identity_review.md), a replacement must
+  match the source page, the column role and additional evidence in the row.
+  The archive replay also checks conflicting birth years or fathers before
+  retaining a name transferred from another row.
   CTA prefers directly attested classes that meet the column coverage threshold and
   considers ancestors up to three Wikidata subclass steps away. A uniquely more
   specific class can refine the result when it preserves every supporting cell.
@@ -164,13 +191,53 @@ Pass `--zip --output dataset.zip` to store the same dataset files in a compresse
   use the bundled English list. You can repeat `--augment MODE=PERCENT` and set
   `--seed` for repeatable changes. The statistics count actual changed cells.
 
-### Optional local disambiguation model
+### Deterministic disambiguation and optional GGUF check
 
 Direct Wikidata links and unambiguous Wikipedia matches take precedence. For
 ambiguous matches, MammoTab first checks type agreement against the other linked
-cells in the column. You can pass an instruction-tuned local GGUF model to decide
-cases that remain ambiguous. Its output is restricted to the indexed candidates,
-with an option to abstain. NIL and lookups without candidates stay outside this step.
+cells in the column. NIL and lookups without candidates stay outside this step.
+
+For `mammotab.py run --wiki enwiki`, the default resolver considers remaining
+mentions with 2 to 12 candidates. It requires evidence for a single candidate.
+It checks the heading and caption against Wikidata descriptions, and uses sports
+and occupations shared by a strict majority of at least two distinct linked
+examples in the column. An occupation on its own must also match both the
+candidate description and the descriptions of a majority of distinct examples.
+The resolver checks the mention against indexed names and
+aliases. Ties, conflicting evidence and unsupported proposals stay unresolved.
+
+The default run needs only `requirements.txt`. Its manifest records
+`column_evidence_policy` as `column-evidence-v2` and `llm_model` as `null`.
+`column_evidence_attempts` counts mentions evaluated, including abstentions.
+`column_evidence_links` counts assignments with status `column_evidence`.
+The model counters stay at zero.
+
+Use `--no-proposals` to disable this step for a baseline comparison. Other
+Wikipedia editions keep it disabled by default. Alternatively, `--llm-model`
+requires an explicit YES from a local GGUF model for each proposal. The model
+can reject a proposal but cannot select another candidate. In this mode
+`llm_attempts` counts mentions submitted to the resolver, including those
+discarded before inference, and `llm_links` counts confirmed assignments.
+Neither mode lets these assignments contribute votes to CPA.
+
+For the English quality release built from the 2026-11-01 Wikipedia and
+2026-11-23 Wikidata snapshots, `manifest.json` lists reviewed CEA alternatives
+in `cea_equivalences` when the relevant assignments are present in either mode.
+Four cells for Lily Crosthwaite retain `Q105718143` as the single reference.
+The [Soccerdonna profile](https://www.soccerdonna.de/en/crosthwaite/profil/spieler_51567.html)
+and [league profile](https://www.wslfootball.com/players/lily-crosthwaite)
+match the name and birth date on `Q141872481`. This second identifier is
+accepted only at the four listed body coordinates. To apply the policy,
+normalize the four-column CEA submission before ordinary exact scoring.
+Use the manifest from the release being scored and a new output file.
+
+```sh
+python utilities/cea_equivalences.py manifest.json predictions.csv normalized.csv
+```
+
+The normalizer preserves row count, order and the input notation (QID or
+Wikidata entity IRI). A generic scorer reading only the reference CSV
+cannot see these alternatives. CTA and CPA use the original identifiers.
 
 ```sh
 python -m pip install -r requirements-llm.txt
@@ -179,8 +246,7 @@ python mammotab.py run --index wikidata.sqlite --wiki enwiki --output mammotab_d
 ```
 
 `llama-cpp-python` may require a compiler and CMake to install. Inference reads
-only the local model and index at runtime. The export records the number of cases
-sent to the model and the number it resolved.
+only the local model and index at runtime.
 
 ### Standalone stages
 

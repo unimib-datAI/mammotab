@@ -539,6 +539,7 @@ class OfflinePipelineTests(unittest.TestCase):
                                     "--augment", "aliases=100", wikipedia))
             self.assertEqual(len(list((output / "json").glob("*.json"))), 2)
             table = json.loads((output / "json" / "itwiki-100-1.json").read_text())
+            self.assertNotIn("column_evidence_policy", json.loads((output / "manifest.json").read_text()))
             self.assertEqual(table["text"][1][0], "Alfa")
             self.assertEqual(table["entity"][1][0], "Q1")
             self.assertEqual(table["link_status"][4][0], "unresolved")
@@ -748,8 +749,8 @@ class OfflinePipelineTests(unittest.TestCase):
             write_snapshot(snapshot, [
                 *(item(f"Q{i}", {"enwiki": name}, places) for i, name in enumerate(names, 1)),
                 item("Q10", {"enwiki": "Exampleland"}), item("Q11", {"enwiki": "Otherland"}), item("Q20"),
-                item("Q40", claims=places, labels={"en": "Mercury"}),
-                item("Q41", claims=places, labels={"en": "Mercury"}),
+                item("Q40", claims=places, labels={"en": "Mercury"}, descriptions={"en": "planet"}),
+                item("Q41", claims=places, labels={"en": "Mercury"}, descriptions={"en": "one of the named places"}),
             ])
             write_wikipedia(wiki, [
                 (100, page_title, source, None), (120, "Mercury", "", None),
@@ -770,6 +771,33 @@ class OfflinePipelineTests(unittest.TestCase):
                 )
             table = json.loads((destination / "json" / "enwiki-100-1.json").read_text())
             self.assertEqual((table["entity"][3][0], table["link_status"][3][0]), ("Q41", "llm"))
+            self.assertEqual(table["stats"]["llm_attempts"], 1)
+            self.assertEqual(table["stats"]["llm_links"], 1)
+
+            deterministic = root / "rules"
+            self.assert_success(cli("run", "--index", index, "--output", deterministic, "--complete-wiki", wiki))
+            rules = json.loads((deterministic / "json" / "enwiki-100-1.json").read_text())
+            self.assertEqual(rules["link_status"][3][0], "column_evidence")
+            for key in ("entity", "types", "col_type_perfect"):
+                self.assertEqual(rules[key], table[key])
+            manifest = json.loads((deterministic / "manifest.json").read_text())
+            self.assertIsNone(manifest["llm_model"])
+            self.assertNotIn("llm_policy", manifest)
+            self.assertEqual(manifest["column_evidence_policy"], "column-evidence-v2")
+            for stats in (rules["stats"], json.loads((deterministic / "mammostats_semtab.json").read_text())):
+                self.assertEqual((stats["column_evidence_attempts"], stats["column_evidence_links"]), (1, 1))
+                self.assertEqual((stats["llm_attempts"], stats["llm_links"]), (0, 0))
+            for task in ("CEA", "CTA", "CPA"):
+                path = f"gt/{task}_mammotab_gt.csv"
+                self.assertEqual((deterministic / path).read_bytes(), (destination / path).read_bytes())
+
+            disabled = root / "baseline"
+            args = ("run", "--index", index, "--output", disabled, "--complete-wiki", "--no-proposals")
+            self.assertNotEqual(cli(*args, "--llm-model", "mock.gguf", wiki).returncode, 0)
+            self.assert_success(cli(*args, wiki))
+            baseline = json.loads((disabled / "json" / "enwiki-100-1.json").read_text())
+            self.assertEqual((baseline["entity"][3][0], baseline["link_status"][3][0]), ("", "unresolved"))
+            self.assertNotIn("column_evidence_policy", json.loads((disabled / "manifest.json").read_text()))
 
     @unittest.skipUnless(os.environ.get("MAMMOTAB_TEST_MODEL"), "set MAMMOTAB_TEST_MODEL to a local GGUF")
     def test_local_model_only_receives_unresolved_wikidata_candidates(self):

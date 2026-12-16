@@ -61,6 +61,19 @@ def project_table(table, rows, columns):
     projected["header"] = [
         [header[row][column] for column in columns] for row in rows if row < len(header)
     ]
+    if "section_years" in table:
+        years = table["section_years"]
+        projected["section_years"] = [years[i-len(header)] for i in rows if i >= len(header)]
+        if "section_year_links" in table:
+            valid = set(projected["section_years"])
+            projected["section_year_links"] = {y: link for y, link in table["section_year_links"].items() if y in valid}
+    if "row_header_overrides" in table:
+        overrides = table["row_header_overrides"]
+        body_rows = (str(i-len(header)) for i in rows if i >= len(header))
+        projected["row_header_overrides"] = {
+            str(k): [overrides[r][j] for j in columns]
+            for k, r in enumerate(body_rows) if r in overrides
+        }
     for field in MATRICES:
         if field in table:
             projected[field] = [[table[field][row][column] for column in columns] for row in rows]
@@ -209,6 +222,50 @@ def is_repeated_text_row(values, links):
 
 def filter_table(table, language, min_links=3):
     """Apply the dataset cleaning rules, then classify the retained columns."""
+    return _filter_table(table, language, min_links)
+
+
+# The 2026-11-01 English snapshot has three reviewed exceptions to the
+# constant-column and repeated-row rules. Require the original layout as
+# well as the table identifier before changing either decision.
+_PRESIDENT_LISTS = {"enwiki-17810191-1": 6, "enwiki-17814648-1": 12}
+_MANITOBA_MERGERS = "enwiki-44160701-1"
+
+
+def filter_with_repair(name, table, language, min_links=3):
+    """Opt in to verified structural repairs on extracted source tables."""
+    if (language != "en" or (name not in _PRESIDENT_LISTS and name != _MANITOBA_MERGERS)
+            or len(table["header"]) != 1):
+        return filter_table(table, language, min_links)
+
+    heading = [" ".join(value.split()) for value in table["header"][0]]
+    text, links = body(table, "text"), body(table, "link")
+    if (name in _PRESIDENT_LISTS and len(text) == _PRESIDENT_LISTS[name]
+            and heading and heading[0] in ("№", "")
+            and heading[1:] == ["Name", "Term of office", "Term of office", "Political party", "Legislature"]
+            and all(row[4] == "DC" and split_link(targets[4]) == ("Christian Democracy (Italy)", "")
+                    for row, targets in zip(text, links, strict=True))):
+        # A party affiliation is still informative when all terms have the same party.
+        return _filter_table(table, language, min_links, constant_column=4)
+
+    if (name == _MANITOBA_MERGERS and len(text) == 47 and len(heading) == 9
+            and heading[:4] == ["New rural municipality", "Merging rural municipality(s)",
+                                "Merging town(s)", "Merging village(s)"]):
+        # The town or village establishing the merger is in a sparse column
+        # removed by projection. Check its link while the source still has it.
+        rows = set()
+        for i, (row, targets) in enumerate(zip(text, links, strict=True), 1):
+            if (row[0] and row[0] == row[1] and targets[0] == targets[1]
+                    and split_link(targets[0]) == (f"Rural Municipality of {row[0]}", "")
+                    and any(row[j] and split_link(targets[j]) == (f"{row[j]}, Manitoba", "")
+                            for j in (2, 3))):
+                rows.add(i)
+        if rows:
+            return _filter_table(table, language, min_links, repeated_rows=rows)
+    return filter_table(table, language, min_links)
+
+
+def _filter_table(table, language, min_links, *, constant_column=None, repeated_rows=()):
     table = remove_result_navigation(table)
     text = body(table, "text")
     if not text:
@@ -219,7 +276,8 @@ def filter_table(table, language, min_links=3):
         stripped = [value.strip() for value in values]
         if EXCLUDED.intersection(stripped) or any(row[column] in EXCLUDED for row in headers):
             continue
-        if len(set(stripped)) == 1 or 2 * sum(value in EMPTY for value in stripped) > len(stripped):
+        if ((column != constant_column and len(set(stripped)) == 1)
+                or 2 * sum(value in EMPTY for value in stripped) > len(stripped)):
             continue
         if is_identifier_column(stripped):
             continue
@@ -232,7 +290,7 @@ def filter_table(table, language, min_links=3):
         if 2 * sum(value in EMPTY for value in values) > len(values):
             continue
         links = table["link"][row_index]
-        if is_repeated_text_row(values, (links[column] for column in columns)):
+        if row_index not in repeated_rows and is_repeated_text_row(values, (links[column] for column in columns)):
             continue
         if sum(not links[column] and "total" in value.casefold() for column, value in zip(columns, values)) >= 2:
             continue

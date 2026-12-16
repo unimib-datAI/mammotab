@@ -18,7 +18,9 @@ from utilities.cpa_context import (
 from utilities.driver_types import refine_driver_type
 from utilities.election_party_mentions import ELECTION_PARTY_STATUS, POLITICAL_PARTY, election_party_mentions
 from utilities.film_mentions import FILM_STATUS, infer_film_mentions
+from utilities.identity_guards import apply_direct_identities
 from utilities.industry_mentions import INDUSTRY_STATUS, industry_mentions
+from utilities.predicate_guards import filter_predicates
 from utilities.jurisdiction_topic_mentions import ECONOMY_COUNTRY_STATUS, ELECTION_STATE_STATUS, jurisdiction_topic_item
 from utilities.language_types import refine_language_type
 from utilities.linked_cell_values import (
@@ -74,7 +76,10 @@ PROPERTY_DERIVED_STATUSES = ROW_INFERRED_STATUSES | {
     ECONOMY_COUNTRY_STATUS, ELECTION_STATE_STATUS, MUNICIPAL_VENUE_STATUS,
 }
 JURISDICTION_TOPIC_STATUSES = {ECONOMY_COUNTRY_STATUS, ELECTION_STATE_STATUS}
-CPA_EXCLUDED_STATUSES = PROPERTY_DERIVED_STATUSES | {BASKETBALL_GUARD_STATUS}
+# Proposed items must not change the independent CPA vote or its denominator.
+CPA_EXCLUDED_STATUSES = PROPERTY_DERIVED_STATUSES | {
+    "column_evidence", "llm", "reviewed_link", "reviewed_unlinked", "column_repeat", BASKETBALL_GUARD_STATUS,
+}
 DIRECT_ARTICLE_EVIDENCE = {"title", "redirect", "redirect_title", "section", "wikidata"}
 DIRECT_LINK_EVIDENCE = DIRECT_ARTICLE_EVIDENCE | {
     "repaired_title", "repaired_section", FAMILY_SECTION_ACTOR_STATUS, TEMPLATE_POSITION_STATUS, EXPANDED_PIPE_STATUS,
@@ -803,7 +808,9 @@ class TableAnnotator:
 
         entities, types, statuses = [], [], []
         linked, found, typed = 0, 0, 0
-        llm_attempts = llm_links = 0
+        # Older custom resolvers only exposed choose() and MAX_CANDIDATES.
+        by_rules = getattr(self.disambiguator, "status", None) == "column_evidence"
+        attempts = accepted = 0
         game_release_inferences = perpetrator_inferences = party_color_inferences = 0
         jurisdiction_topic_recoveries = 0
         municipal_venue_recoveries = 0
@@ -827,13 +834,13 @@ class TableAnnotator:
                     status = "context" if item else "unresolved"
                     if (not item and self.disambiguator
                             and 1 < len(candidates) <= self.disambiguator.MAX_CANDIDATES):
-                        llm_attempts += 1
+                        attempts += 1
                         header = " ".join(line[column] for line in table["header"])
                         item = self.disambiguator.choose(candidates, content[row_index][column], header,
                                                         table.get("caption", ""), examples[column])
                         if item:
-                            status = "llm"
-                            llm_links += 1
+                            status = "column_evidence" if by_rules else "llm"
+                            accepted += 1
                 elif method == "nil":
                     item = "NIL"
                     table["tags"].setdefault(str(column), {})["nil_present"] = True
@@ -848,6 +855,10 @@ class TableAnnotator:
             entities.append(entity_row)
             types.append(type_row)
             statuses.append(status_row)
+        if self.wiki == "enwiki" and apply_direct_identities(table, self.index, entities, types, statuses):
+            # Identity decisions precede filtering, class votes and CPA.
+            found = sum(entity_number(item) is not None for row in entities for item in row)
+            typed = sum(bool(kinds) for row in types for kinds in row)
         if max(link_counts(entities), default=0) < min_links:
             return None
         industry_disambiguations = 0
@@ -969,8 +980,10 @@ class TableAnnotator:
             "generic_types": generic, "specific_types": specific, "filtered_types": 0,
             "found_perfect_types": domain_count, "tot_cols_with_types": sum(map(bool, table["col_types"])),
             "count_single_domain": int(table["single_domain"]), "count_multi_domain": int(not table["single_domain"]),
-            "llm_attempts": llm_attempts, "llm_links": llm_links,
+            "llm_attempts": 0 if by_rules else attempts, "llm_links": 0 if by_rules else accepted,
         }
+        if by_rules:
+            table["stats"].update(column_evidence_attempts=attempts, column_evidence_links=accepted)
         if game_release_inferences:
             table["stats"]["game_release_inferences"] = game_release_inferences
         if perpetrator_inferences:
@@ -995,17 +1008,18 @@ class PredicateAnnotator:
         entities = body(table, "entity")
         # A property-derived CEA cannot vote for its own property.
         # The generic guard abbreviation cannot vote against a player's specific position.
-        stats = table.get("stats", {})
-        if (stats.get("entities_inferred") or stats.get("industry_disambiguations")
-                or stats.get("game_release_inferences") or stats.get("perpetrator_inferences")
-                or stats.get("party_color_inferences") or stats.get("jurisdiction_topic_recoveries")
-                or stats.get("municipal_venue_recoveries") or stats.get("basketball_guard_recoveries")):
-            entities = [[item if status not in CPA_EXCLUDED_STATUSES else "" for item, status in zip(row, statuses)]
-                        for row, statuses in zip(entities, body(table, "link_status"))]
+        if table.get("link_status"):
+            entities = [
+                row if CPA_EXCLUDED_STATUSES.isdisjoint(statuses) else
+                [item if status not in CPA_EXCLUDED_STATUSES else "" for item, status in zip(row, statuses)]
+                for row, statuses in zip(entities, body(table, "link_status"))
+            ]
         source = table.get("source", {})
-        return self.annotate(entities, header=table.get("header", ()), wiki=source.get("wiki", wiki),
-                             text_rows=body(table, "text") if table.get("text") else (),
-                             source_title=source.get("title", ""))
+        language = source.get("wiki", wiki)
+        properties = self.annotate(entities, header=table.get("header", ()), wiki=language,
+                                   text_rows=body(table, "text") if table.get("text") else (),
+                                   source_title=source.get("title", ""))
+        return filter_predicates(table, properties, wiki=language)
 
     @staticmethod
     def _majority(votes, pair_count, *, gold_medalist=False):

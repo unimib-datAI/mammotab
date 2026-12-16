@@ -41,6 +41,8 @@ def main(argv=None):
     run.add_argument("--complete-wiki", action="store_true", help="Input files cover the edition's article namespace")
     run.add_argument("--wikipedia-title-conflicts", metavar="FILE",
                      help="UTF-8 list of absent titles with conflicting evidence, one title per line")
+    run.add_argument("--quality-en-2026", action="store_true",
+                     help="Apply November 2026 title and structural repairs and require linked items")
     run.add_argument("--min-links", type=positive_integer, default=3)
     run.add_argument("--max-rows", type=positive_integer, default=10000)
     run.add_argument("--max-columns", type=positive_integer, default=1000)
@@ -48,7 +50,10 @@ def main(argv=None):
     run.add_argument("--external-context", action="store_true")
     run.add_argument("--augment", type=augmentation, action="append", default=[], metavar="MODE=PERCENT")
     run.add_argument("--seed", type=int, default=0, help="Seed for data augmentation")
-    run.add_argument("--llm-model", help="Optional path to a local instruction-tuned GGUF model")
+    resolution = run.add_mutually_exclusive_group()
+    resolution.add_argument("--llm-model", help="Require a local GGUF model to confirm column proposals "
+                            "(default: deterministic proposals on enwiki only)")
+    resolution.add_argument("--no-proposals", action="store_true", help="Disable English column proposals for comparison")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     try:
@@ -65,7 +70,8 @@ def main(argv=None):
             result = run_pipeline(
                 args.dumps, args.index, args.output, args.wiki, args.complete_wiki, extraction,
                 dict(args.augment), args.seed, args.llm_model, compressed=args.zip,
-                wikipedia_title_conflicts=args.wikipedia_title_conflicts,
+                wikipedia_title_conflicts=args.wikipedia_title_conflicts, quality_en_2026=args.quality_en_2026,
+                no_proposals=args.no_proposals,
             )
             print(f"Exported {result['n_tables']:,} tables in {args.output}")
     except (OSError, ValueError, sqlite3.Error, ET.ParseError) as error:

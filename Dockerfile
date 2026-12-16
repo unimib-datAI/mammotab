@@ -28,6 +28,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
 WORKDIR /app
 COPY mammotab*.py mammostats.py check_duplicates.py merge_title_dicts.py parallel_*.sh LICENSE ./
 COPY utilities ./utilities
+COPY corrections/enwiki_20261101_*conflicts.txt ./corrections/
 COPY tests ./tests
 
 RUN install -d -o 10001 -g 10001 /work

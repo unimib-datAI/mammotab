@@ -7,6 +7,9 @@ import wikitextparser as wtp
 
 from utilities.decorative_file_links import decorated_article_link, decoration_columns, may_have_decorative_file
 from utilities.inline_swatch_rows import reparse_inline_swatch_rows
+from utilities.markup_recovery import (align_missing_spans, has_residual_markup, recovered_text,
+                                       reparse_truncated_table, split_reference_column)
+from utilities.section_headers import recover_sections
 from utilities.tables import body, link_counts, rebuild_cells
 from utilities.tokenizer import Tokenizer
 from utilities.utils import clean_cell
@@ -107,7 +110,7 @@ def _flag_icon_markup(template, raw, country_lookup):
     return f"[[{target}|{label}]]"
 
 
-def _parse_cell(raw, country_lookup=None, *, geographic=False, heading_abbreviations=False):
+def _parse_cell(raw, country_lookup=None, *, geographic=False, heading_abbreviations=False, recovered=False):
     cell = wtp.parse(raw)
     folded = raw.lower()
     replacements = []
@@ -124,6 +127,8 @@ def _parse_cell(raw, country_lookup=None, *, geographic=False, heading_abbreviat
                 visible = abbreviation_text(template)
                 if visible is not None:
                     replacements.append((*template.span, visible))
+            elif recovered and (visible := recovered_text(template, name)) is not None:
+                replacements.append((*template.span, visible))
             elif name == "sortname":
                 visible = _sortname_markup(template)
                 if visible is not None:
@@ -194,6 +199,74 @@ def _cell_link(cell, locality, decorative=False):
     return ""
 
 
+def _extract_cells(source, wiki, options, tokenizer, country_lookup, abbreviations, birth_death, restored=()):
+    values = source.data()
+    if not values or len(values) > options.max_rows:
+        return None
+    width = max(map(len, values))
+    if not width or width > options.max_columns:
+        return None
+    headers = 0
+    source_cells = source.cells()
+    if wiki == "enwiki" and source_cells:
+        split_reference_column(source, values, source_cells)
+        if "span" in source.string.lower():
+            align_missing_spans(values, source_cells)
+        width = max(map(len, values))
+        if width > options.max_columns:
+            return None
+    for row in source_cells:
+        cells = [cell for cell in row if cell is not None]
+        if not cells or any(not cell.is_header or cell.attrs.get("scope", "").lower() in {"row", "rowgroup"}
+                            for cell in cells):
+            break
+        headers += 1
+    if headers > options.max_headers or headers >= len(values):
+        return None
+
+    table = {"caption": clean_cell(source.caption or ""), "text": [], "link": [], "cell_types": []}
+    geographic_columns = set()
+    locality_columns = set()
+    decorative_columns = set()
+    biographical_columns = set()
+    for row_index, row in enumerate(values):
+        text_row, link_row, types_row = [], [], []
+        for column, value in enumerate(row + [""] * (width - len(row))):
+            raw = str(value or "")
+            if wiki == "enwiki" and "]]" in raw and row_index < len(source_cells) and not raw.lstrip().startswith("[["):
+                authored = source_cells[row_index]
+                if column < len(authored):
+                    raw = recover_cell_value(raw, authored[column])
+            decorative = column in decorative_columns and may_have_decorative_file(raw)
+            heading_abbreviations = abbreviations and row_index < headers and has_abbreviation_template(raw)
+            recovered = False
+            if restored and row_index < len(source_cells) and column < len(source_cells[row_index]):
+                authored_cell = source_cells[row_index][column]
+                recovered = authored_cell is not None and authored_cell.span[0] in restored
+            cell = _parse_cell(raw.replace("\n", " "), country_lookup, geographic=column in geographic_columns,
+                               heading_abbreviations=heading_abbreviations, recovered=recovered)
+            text_row.append(clean_cell(cell.string))
+            link = _cell_link(cell, column in locality_columns, decorative)
+            if not link and column in biographical_columns:
+                link = biographical_link(cell)
+            link_row.append(link)
+            types_row.append(tokenizer.GetType(cell.string))
+        if row_index == headers - 1:
+            roles = {column: title.casefold() for column, title in enumerate(text_row)}
+            if country_lookup is not None:
+                geographic_columns = {column for column, role in roles.items() if role in GEOGRAPHIC_HEADERS}
+            if wiki == "enwiki":
+                locality_columns = {column for column, role in roles.items() if role in LOCALITY_HEADERS}
+                decorative_columns = decoration_columns(text_row)
+            if birth_death:
+                biographical_columns = {column for column, title in enumerate(text_row) if is_birth_death_header(title)}
+        table["text"].append(text_row)
+        table["link"].append(link_row)
+        table["cell_types"].append(types_row)
+    table["header"] = table["text"][:headers]
+    return table
+
+
 def extract_tables(page, wiki, options, *, country_lookup=None):
     if page.namespace != "0" or page.redirect or "{|" not in page.text:
         return
@@ -213,59 +286,18 @@ def extract_tables(page, wiki, options, *, country_lookup=None):
             continue
         if swatch_markup and (isolated := reparse_inline_swatch_rows(source)) is not None:
             source = isolated
-        values = source.data()
-        if not values or len(values) > options.max_rows:
+        table = _extract_cells(source, wiki, options, tokenizer, country_lookup, abbreviations, birth_death)
+        if table is None:
             continue
-        width = max(map(len, values))
-        if not width or width > options.max_columns:
-            continue
-        headers = 0
-        source_cells = source.cells()
-        for row in source_cells:
-            cells = [cell for cell in row if cell is not None]
-            if not cells or any(not cell.is_header or cell.attrs.get("scope", "").lower() in {"row", "rowgroup"}
-                                for cell in cells):
-                break
-            headers += 1
-        if headers > options.max_headers or headers >= len(values):
-            continue
-
-        table = {"caption": clean_cell(source.caption or ""), "text": [], "link": [], "cell_types": []}
-        geographic_columns = set()
-        locality_columns = set()
-        decorative_columns = set()
-        biographical_columns = set()
-        for row_index, row in enumerate(values):
-            text_row, link_row, types_row = [], [], []
-            for column, value in enumerate(row + [""] * (width - len(row))):
-                raw = str(value or "")
-                if wiki == "enwiki" and "]]" in raw and row_index < len(source_cells) and not raw.lstrip().startswith("[["):
-                    authored = source_cells[row_index]
-                    if column < len(authored):
-                        raw = recover_cell_value(raw, authored[column])
-                decorative = column in decorative_columns and may_have_decorative_file(raw)
-                heading_abbreviations = abbreviations and row_index < headers and has_abbreviation_template(raw)
-                cell = _parse_cell(raw.replace("\n", " "), country_lookup, geographic=column in geographic_columns,
-                                   heading_abbreviations=heading_abbreviations)
-                text_row.append(clean_cell(cell.string))
-                link = _cell_link(cell, column in locality_columns, decorative)
-                if not link and column in biographical_columns:
-                    link = biographical_link(cell)
-                link_row.append(link)
-                types_row.append(tokenizer.GetType(cell.string))
-            if row_index == headers - 1:
-                roles = {column: title.casefold() for column, title in enumerate(text_row)}
-                if country_lookup is not None:
-                    geographic_columns = {column for column, role in roles.items() if role in GEOGRAPHIC_HEADERS}
-                if wiki == "enwiki":
-                    locality_columns = {column for column, role in roles.items() if role in LOCALITY_HEADERS}
-                    decorative_columns = decoration_columns(text_row)
-                if birth_death:
-                    biographical_columns = {column for column, title in enumerate(text_row) if is_birth_death_header(title)}
-            table["text"].append(text_row)
-            table["link"].append(link_row)
-            table["cell_types"].append(types_row)
-        table["header"] = table["text"][:headers]
+        if wiki == "enwiki" and any(has_residual_markup(value) for row in table["text"] for value in row):
+            if repair := reparse_truncated_table(source):
+                isolated, restored = repair
+                corrected = _extract_cells(isolated, wiki, options, tokenizer, country_lookup, abbreviations,
+                                           birth_death, restored)
+                if corrected is not None:
+                    table = corrected
+        if wiki == "enwiki" and table["header"]:
+            table = recover_sections(source, table)
         counts = link_counts(body(table, "link"))
         maximum = max(counts, default=0)
         if maximum < options.min_links:

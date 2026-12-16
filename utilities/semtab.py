@@ -22,6 +22,7 @@ METRICS = (
     "count_with_header", "count_with_caption", "generic_types", "specific_types",
     "filtered_types", "found_perfect_types", "tot_cols_with_types",
     "count_single_domain", "count_multi_domain", "llm_attempts", "llm_links",
+    "column_evidence_attempts", "column_evidence_links",
     *(metric for pair in COUNTERS.values() for metric in pair),
 )
 
