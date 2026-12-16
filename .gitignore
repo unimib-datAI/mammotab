@@ -72,3 +72,9 @@ venv*
 /dumps/
 /models/
 /work/
+!/paper/anc/*.json
+/paper/main.aux
+/paper/main.blg
+/paper/main.fdb_latexmk
+/paper/main.fls
+/paper/main.out

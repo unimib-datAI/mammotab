@@ -1,0 +1,32 @@
+{
+  "archive_sha256": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6",
+  "cases": 200,
+  "draw_sha256": {
+    "private-key.jsonl": "f7ada1137b2e55e77dc793bb1d37fe59c5b27ef68ccde21e79575c7938c7511d",
+    "reviewer-A.jsonl": "afe0a10c086ab08a079eb0e3ca117767b92084f3c7f84d0d465b549cfbf19865",
+    "reviewer-B.jsonl": "dc526f5651e677603667571e4dfb7b1b0d619b2dd0f8037e21a365996d8458e2"
+  },
+  "multiple_with": {
+    "cells": 2716,
+    "pages": 304,
+    "sampled": 50
+  },
+  "multiple_without": {
+    "cells": 9947,
+    "pages": 1508,
+    "sampled": 50
+  },
+  "person_with": {
+    "cells": 6232,
+    "pages": 628,
+    "sampled": 50
+  },
+  "person_without": {
+    "cells": 31717,
+    "pages": 4963,
+    "sampled": 50
+  },
+  "sample_digest": "256cabf6c0aedf637831a14b54b82933f32d6bb509119e6008417bc888be7706",
+  "seed": "MammoTab-2026-v3-alpha-sample-01",
+  "unique_sampled_pages": 200
+}

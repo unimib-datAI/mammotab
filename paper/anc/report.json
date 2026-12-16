@@ -1,86 +1,124 @@
 {
   "assigned_item_statuses": {
-    "basketball_guard": 3339,
     "book_section": 10,
-    "column_repeat": 270466,
-    "context": 11013,
+    "column_evidence": 230,
+    "column_repeat": 263397,
+    "context": 10850,
     "country_topic": 437,
     "economy_country": 329,
     "election_state": 2260,
     "expanded_pipe": 43,
     "municipal_venue": 2,
     "occupation_title": 5,
-    "redirect": 4526166,
-    "redirect_title": 222228,
-    "repaired_title": 249,
-    "reviewed_link": 73,
-    "reviewed_unlinked": 19,
+    "redirect": 4443374,
+    "redirect_title": 230891,
+    "repaired_title": 235,
+    "reviewed_link": 85,
+    "reviewed_unlinked": 35,
     "row_p115": 144,
     "row_p131": 145,
     "row_p179": 117,
     "row_p400_p123": 7,
     "row_p452": 40,
-    "row_p495": 5227,
-    "row_p8031": 18,
+    "row_p495": 5224,
+    "row_p8031": 17,
     "row_party_color": 266,
-    "section": 31717,
+    "section": 24600,
     "section_actor": 1,
     "section_role": 3601,
     "template_position": 1455,
-    "title": 39142105,
+    "title": 38256600,
     "wikidata": 66
   },
-  "bytes": 6230111631,
-  "class_singletons": 1928,
+  "bytes": 5931732800,
+  "class_singletons": 1929,
   "counts": {
-    "CEA": 69659707,
-    "CPA": 534380,
-    "CTA": 8963741,
-    "bidirectional": 39149,
-    "cells": 169907823,
-    "columns": 8963741,
-    "copied_direct": 26511,
-    "direct_below": 305952,
-    "direct_meets": 1500006,
-    "direct_none": 136255,
-    "full_rows": 123721,
-    "identical_json": 1716682,
-    "item_linked": 43945430,
-    "item_unlinked": 276118,
-    "nil": 2942156,
-    "repeated_pairs": 82346,
-    "rows": 33044941,
-    "same_property": 1772,
-    "tables": 1716682,
-    "tables_with_cpa": 308601,
-    "threshold_with_copies_only": 216,
-    "two_pairs": 57120,
-    "under_half": 145680,
-    "under_half_two_pairs": 41251,
-    "under_quarter": 66755,
+    "CEA": 67554092,
+    "CPA": 524932,
+    "CTA": 8556583,
+    "bidirectional": 37542,
+    "cells": 164124568,
+    "columns": 8556583,
+    "copied_direct": 25930,
+    "direct_below": 301464,
+    "direct_meets": 1468143,
+    "direct_none": 134246,
+    "full_rows": 122902,
+    "identical_json": 1640075,
+    "item_linked": 42975404,
+    "item_unlinked": 269062,
+    "nil": 2600406,
+    "repeated_pairs": 80242,
+    "rows": 31985741,
+    "same_property": 1666,
+    "tables": 1640075,
+    "tables_with_cpa": 303697,
+    "threshold_with_copies_only": 204,
+    "two_pairs": 55907,
+    "under_half": 142374,
+    "under_half_two_pairs": 40509,
+    "under_quarter": 65069,
     "under_two_pairs": 0,
-    "unknown_linked": 689287,
-    "unknown_unlinked": 21806716,
-    "untyped_candidates": 1374076,
-    "untyped_empty": 5647452,
-    "with_caption": 227464,
-    "with_header": 1620188
+    "unknown_linked": 664648,
+    "unknown_unlinked": 21044572,
+    "untyped_candidates": 1309136,
+    "untyped_empty": 5343594,
+    "with_caption": 220640,
+    "with_header": 1548302
   },
-  "distinct_classes": 7305,
-  "distinct_items": 3465400,
-  "distinct_properties": 526,
+  "distinct_classes": 7269,
+  "distinct_items": 3445429,
+  "distinct_properties": 525,
+  "final_refinement": {
+    "changes_sha256": "5e074b2185649993b47c461e8e9724ab2e1fed4cc9957d4751bdb8bc605a5a91",
+    "counts": {
+      "changes": 65,
+      "headers": 588,
+      "removed": 242,
+      "replaced": 28,
+      "text": 53
+    },
+    "excluded_tables": [
+      "enwiki-24316025-2",
+      "enwiki-62503776-3"
+    ],
+    "headers_sha256": "2abcc05101a5769da0de619141f582eca8337ad555d64fbf4437fb46e6a5f720",
+    "method": "Deterministic graph replay with reviewed identity, text and role corrections",
+    "modules": {
+      "archived_annotations.py": "3ce8626b2ee8d9b0d641913fa8b01a6c89eb95db6319f6a8787bf178a232e9c6",
+      "column_headings.py": "d131387f826c2c26ed8727d93182003989ac89a382e017bfbe83d839e8d19386",
+      "extraction.py": "bb5c0a2c1fd83f1a0934b5e88a279ab12e3d897ae499af3e28f881a48b163cf9",
+      "identity_guards.py": "200478baedca76e7307c64536830da6d8adfe05ca3ee7cf3504850139df63760",
+      "predicate_guards.py": "99c920da5395d4a6d21b8993c4fcd21c16d89aa9c0bb195535258783f0c0e1cf",
+      "section_headers.py": "6ba898a2ffcc7762054887f659da7fd51a000acd73f04b5141559711dde3a7d2",
+      "tables.py": "4c8784268c1f2c44789b0b883d2a37bb4067ea4c3d54e170a5b2eea549ead5ae",
+      "utils.py": "74de33dc7e1e400516acc419854d5917ef00a6a316e5891b96c8cbf478a8e5b0"
+    },
+    "reference_only": "mammotab_dataset_en_2026-11-01-quality-rules.zip",
+    "row_metadata": {
+      "row_header_overrides": "headings indexed by zero-based body row",
+      "section_years": "year for each body row"
+    },
+    "sha256": "77bca578f6a1ea88b0086dd3b9ab9f7faf54d000b9b26df82aaec6eea8a00d69",
+    "year_veto": [
+      [
+        "enwiki-4266196-4",
+        6
+      ]
+    ]
+  },
   "generator": "3.0.0",
   "output_sha256": {
-    "cpa_evidence.csv": "a9d1b6d90fafcf27cbbc355aa5b719675abbab65b68b5cb588383bfe7c105da2",
-    "cta_evidence.csv": "3f19c69113fbbfda9482c19c7a4aa00533506243cd78dfa474833a6ee5a664d9",
-    "gt/CEA_mammotab_gt.csv": "39191f563f4a8f456a6cfe23015a489f22adadb83238aaf7c6bdc7f5e37b49cb",
-    "gt/CPA_mammotab_gt.csv": "b02951775a75109ad829c58e1442d3d57090f9dfa1b1b17d72e4c702b82a51a5",
-    "gt/CTA_mammotab_gt.csv": "b1801e2dc231276e164ec9107bbdd3c00b09461d8b75168b318304d640ca84d7",
-    "target/CEA_mammotab_target.csv": "87ee4f57954ad3017ac37434bd9c76d9797766c3c7b44e7278e8c32993a76017",
-    "target/CPA_mammotab_target.csv": "470f885ba1ff51b7d39ee907aededb6031117911775c0330d1ca6fc743b42ffe",
-    "target/CTA_mammotab_target.csv": "3e4774beb5a4388b6b236a3690970bec1f295254d3e8420a7b99d9e546512d77"
+    "cpa_evidence.csv": "b69e0465d5ca7149403d16723339c5472c7908e2310213163a99210c6e7eeb0c",
+    "cta_evidence.csv": "6e69ac0fd9f6494eb975546ab674b2c4938ecf54c22c5ce16df1a894e53aff9a",
+    "gt/CEA_mammotab_gt.csv": "0e259deb3c48bb929494532235337e555a2fe3c773ee80fdd67002738e829f85",
+    "gt/CPA_mammotab_gt.csv": "cac2a22e2336a5039eb1bc492c1f88a7d2e64742be67230bedcce3b2ce635d52",
+    "gt/CTA_mammotab_gt.csv": "69426d1915f5eab99c623a6f8d4518ecf673a96249d8a37c6232bb5d42d174fd",
+    "target/CEA_mammotab_target.csv": "40ad83b2792da17a851fd0ad1d5a249717a0c5603d1ee98db077f7e5fa7ba6bf",
+    "target/CPA_mammotab_target.csv": "aa946f06b9341fbef7a633a0318b60903d174b1e98e04eb3b80f46d50572864c",
+    "target/CTA_mammotab_target.csv": "4cb51b0aaaef00407103db9da895972b9b72e75af06fb10da1e012d655a2db52"
   },
-  "property_singletons": 77,
+  "property_singletons": 78,
   "refinement": {
     "corrections": {
       "cells": 122,
@@ -93,17 +131,17 @@
       "tables": 54
     },
     "development": {
-      "canonical_fills": 606877,
-      "canonical_match": 3304325,
-      "canonical_miss": 5412,
-      "direct": 35095720,
-      "person_fills": 159568,
-      "person_match": 449123,
-      "person_miss": 219,
-      "phase": 309,
+      "canonical_fills": 586802,
+      "canonical_match": 3249203,
+      "canonical_miss": 5217,
+      "direct": 34335648,
+      "person_fills": 155088,
+      "person_match": 434459,
+      "person_miss": 216,
+      "phase": 300,
       "production_country": 52,
-      "repeated": 7448753,
-      "residence": 47,
+      "repeated": 7317073,
+      "residence": 45,
       "review_tables": 42,
       "reviewed_abstain": 17,
       "reviewed_cells": 82,
@@ -111,42 +149,41 @@
       "reviewed_cta": 19,
       "reviewed_link": 51,
       "reviewed_unlinked": 14,
-      "role_conflict": 809,
-      "selected_canonical_match": 2594928,
-      "selected_fills": 218353,
-      "selected_match": 2595835,
-      "selected_miss": 1585,
-      "selected_other_match": 907,
-      "selected_other_miss": 1585,
-      "single_delta": 104,
-      "tables": 1371975,
-      "tables_changed": 33102,
-      "tables_with_fills": 32522,
-      "two_canonical_fills": 58785,
-      "two_canonical_match": 2146712,
-      "two_canonical_miss": 1366,
-      "two_runs_fills": 107673,
-      "two_runs_match": 4494874,
-      "two_runs_miss": 9391,
-      "unanimous_fills": 1158683,
-      "unanimous_match": 6830156,
-      "unanimous_miss": 192264
+      "role_conflict": 1500,
+      "selected_canonical_match": 2549566,
+      "selected_fills": 212785,
+      "selected_match": 2550448,
+      "selected_miss": 1551,
+      "selected_other_match": 882,
+      "selected_other_miss": 1551,
+      "tables": 1310602,
+      "tables_changed": 32330,
+      "tables_with_fills": 31671,
+      "two_canonical_fills": 57697,
+      "two_canonical_match": 2115989,
+      "two_canonical_miss": 1335,
+      "two_runs_fills": 105965,
+      "two_runs_match": 4427973,
+      "two_runs_miss": 9213,
+      "unanimous_fills": 1128393,
+      "unanimous_match": 6712133,
+      "unanimous_miss": 188781
     },
-    "input": "mammotab_dataset_en_2026-11-01-audited.zip",
-    "rule": "two_canonical or person with human role veto",
+    "method": "Incremental deterministic disambiguation with re-evaluation of the quality gate across the checkpoint",
+    "reference_only": "mammotab_dataset_en_2026-11-01-audited.zip",
     "sha256": "ee728b0f590b2f58e05392821555c79d489943e8453cd824ade1068ccb5915c6",
     "split": "validation if page ID mod 5 = 0, development otherwise",
     "validation": {
-      "canonical_fills": 145422,
-      "canonical_match": 813181,
-      "canonical_miss": 1388,
-      "direct": 8794779,
-      "person_fills": 38999,
-      "person_match": 112350,
-      "person_miss": 90,
-      "phase": 59,
+      "canonical_fills": 140231,
+      "canonical_match": 798783,
+      "canonical_miss": 1339,
+      "direct": 8595217,
+      "person_fills": 37949,
+      "person_match": 109014,
+      "person_miss": 89,
+      "phase": 56,
       "production_country": 4,
-      "repeated": 1840991,
+      "repeated": 1804879,
       "residence": 19,
       "review_tables": 12,
       "reviewed_abstain": 13,
@@ -155,116 +192,115 @@
       "reviewed_cta": 9,
       "reviewed_link": 22,
       "reviewed_unlinked": 5,
-      "role_conflict": 124,
-      "selected_canonical_match": 639556,
-      "selected_fills": 52113,
-      "selected_match": 639780,
-      "selected_miss": 398,
-      "selected_other_match": 224,
-      "selected_other_miss": 398,
-      "single_delta": 27,
-      "tables": 344707,
-      "tables_changed": 8186,
-      "tables_with_fills": 8056,
-      "two_canonical_fills": 13114,
-      "two_canonical_match": 527430,
-      "two_canonical_miss": 308,
-      "two_runs_fills": 24006,
-      "two_runs_match": 1098641,
-      "two_runs_miss": 2427,
-      "unanimous_fills": 284915,
-      "unanimous_match": 1682513,
-      "unanimous_miss": 49035
+      "role_conflict": 333,
+      "selected_canonical_match": 627976,
+      "selected_fills": 50612,
+      "selected_match": 628196,
+      "selected_miss": 389,
+      "selected_other_match": 220,
+      "selected_other_miss": 389,
+      "tables": 329473,
+      "tables_changed": 7964,
+      "tables_with_fills": 7814,
+      "two_canonical_fills": 12663,
+      "two_canonical_match": 519182,
+      "two_canonical_miss": 300,
+      "two_runs_fills": 23428,
+      "two_runs_match": 1079116,
+      "two_runs_miss": 2395,
+      "unanimous_fills": 277351,
+      "unanimous_match": 1649631,
+      "unanimous_miss": 48275
     }
   },
   "scope": "CEA/CTA from stored assignments, CPA from stored properties, eligibility recomputed",
-  "sha256": "fb79e9c97b4be9ade296c6e3cf34391235d18107ba9dbfdc6d0383a22f70c1f5",
+  "sha256": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6",
   "shards": 19,
-  "source": "mammotab_dataset_en_2026-11-01-corrected.zip",
+  "source": "mammotab_dataset_en_2026-11-01-quality-rules-corrected.zip",
   "top_classes": [
     [
       "Q5",
-      533885
+      522409
     ],
     [
       "Q476028",
-      141743
+      141529
     ],
     [
       "Q27020041",
-      97263
+      96625
     ],
     [
       "Q11424",
-      65155
+      64786
     ],
     [
       "Q7278",
-      45213
+      44759
     ],
     [
       "Q2338524",
-      37681
+      37665
     ],
     [
       "Q3624078",
-      34622
+      34483
     ],
     [
       "Q5398426",
-      28528
+      28424
     ],
     [
       "Q18608583",
-      28271
+      28142
     ],
     [
-      "Q16510064",
-      22293
+      "Q15991303",
+      18313
     ]
   ],
   "top_properties": [
     [
       "P175",
-      66433
+      65107
     ],
     [
       "P54",
-      43498
+      43454
     ],
     [
       "P361",
-      43269
+      42175
     ],
     [
       "P3450",
-      30751
+      30676
     ],
     [
       "P131",
-      28725
+      28212
     ],
     [
       "P102",
-      22859
+      22565
     ],
     [
       "P118",
-      20710
+      20702
     ],
     [
       "P5138",
-      18530
+      18529
     ],
     [
       "P57",
-      18396
+      18305
     ],
     [
       "P17",
-      17880
+      17172
     ]
   ],
   "wiki": "enwiki",
-  "wikidata_snapshot": "wikidata-20261123-all.json"
+  "wikidata_snapshot": "wikidata-20261123-all.json.bz2"
 }

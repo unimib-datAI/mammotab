@@ -1,0 +1,71 @@
+{
+  "country_topic": {
+    "assignments": 3,
+    "below_two_without_topic": 3,
+    "distinct_pair_sum": 68,
+    "full": 0,
+    "full_unanimous": 0,
+    "half": 1,
+    "half_five": 0,
+    "pages": 3,
+    "supporting_pair_sum": 67,
+    "tables": 3,
+    "unanimous": 2
+  },
+  "cpa_capital_role": {
+    "assignments": 679,
+    "distinct_pair_sum": 11646,
+    "full": 473,
+    "full_unanimous": 103,
+    "half": 674,
+    "half_five": 524,
+    "pages": 223,
+    "supporting_pair_sum": 8635,
+    "tables": 679,
+    "unanimous": 139
+  },
+  "cpa_citizenship_role": {
+    "assignments": 22,
+    "distinct_pair_sum": 372,
+    "full": 2,
+    "full_unanimous": 0,
+    "half": 10,
+    "half_five": 10,
+    "pages": 20,
+    "supporting_pair_sum": 299,
+    "tables": 22,
+    "unanimous": 7
+  },
+  "cpa_match_venue": {
+    "assignments": 120,
+    "distinct_pair_sum": 787,
+    "full": 71,
+    "full_unanimous": 12,
+    "half": 98,
+    "half_five": 52,
+    "pages": 65,
+    "supporting_pair_sum": 542,
+    "tables": 71,
+    "unanimous": 22
+  },
+  "cpa_total": {
+    "assignments": 821,
+    "distinct_pair_sum": 12805,
+    "full": 546,
+    "full_unanimous": 115,
+    "half": 782,
+    "half_five": 586,
+    "pages": 308,
+    "supporting_pair_sum": 9476,
+    "tables": 772,
+    "unanimous": 168
+  },
+  "cta_phase_season": {
+    "assignments": 73,
+    "full": 49,
+    "full_single_item": 16,
+    "pages": 66,
+    "tables": 73,
+    "threshold": 73
+  }
+}

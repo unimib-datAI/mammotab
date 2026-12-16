@@ -1,28 +1,28 @@
 {
-  "held_out_pages": 154430,
-  "held_out_tables": 344707,
-  "recipient_pages": 6683,
-  "recipient_tables": 8056,
-  "recipients": 52113,
+  "held_out_pages": 151218,
+  "held_out_tables": 329473,
+  "recipient_pages": 6498,
+  "recipient_tables": 7814,
+  "recipients": 50612,
   "same_header": {
-    "all_agree": 9046,
+    "all_agree": 8891,
     "all_disagree": 2,
-    "eligible": 50177,
+    "eligible": 48834,
     "mixed": 55,
-    "no_usable_header": 1936,
-    "no_witness": 41074,
-    "total": 52113,
-    "witnessed": 9103
+    "no_usable_header": 1778,
+    "no_witness": 39886,
+    "total": 50612,
+    "witnessed": 8948
   },
-  "source": "mammotab_dataset_en_2026-11-01-corrected.zip",
+  "source": "mammotab_dataset_en_2026-11-01-quality-rules-corrected.zip",
   "text_only": {
-    "all_agree": 13786,
+    "all_agree": 13439,
     "all_disagree": 4,
-    "eligible": 52113,
+    "eligible": 50612,
     "mixed": 67,
     "no_usable_header": 0,
-    "no_witness": 38256,
-    "total": 52113,
-    "witnessed": 13857
+    "no_witness": 37102,
+    "total": 50612,
+    "witnessed": 13510
   }
 }

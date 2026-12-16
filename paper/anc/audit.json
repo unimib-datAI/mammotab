@@ -1,9 +1,15 @@
 {
-  "dup_cross": 4402,
-  "dup_groups": 12769,
-  "dup_tables": 39778,
-  "dup_variant": 2065,
-  "review_only": 135460,
-  "sha256": "fb79e9c97b4be9ade296c6e3cf34391235d18107ba9dbfdc6d0383a22f70c1f5",
-  "warn_tables": 13278
+  "clear_tables": 1496619,
+  "dup_cross": 4271,
+  "dup_groups": 12363,
+  "dup_tables": 38497,
+  "dup_variant": 1992,
+  "flag_empty_item": 0,
+  "flag_header_row": 18375,
+  "flag_repeat_opposed": 9,
+  "flag_total": 18387,
+  "flag_unparsed": 3,
+  "review_only": 131420,
+  "sha256": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6",
+  "warn_tables": 12036
 }

@@ -1,0 +1,1058 @@
+{
+  "quality": {
+    "profile": "enwiki-20261101",
+    "min_qids_per_body_column": 3,
+    "require_one_qualifying_column": true,
+    "nil_counts_toward_threshold": false,
+    "title_conflicts": 2183,
+    "normalized_conflicts_sha256": "71424dd5b0359f711c97183cce2c19acbfd4dac56aee0cbcb1d66a53f295691e",
+    "kept": 1640075,
+    "excluded_after_annotation": {
+      "too_few_items": 31289,
+      "no_items": 12349,
+      "layout": 32669,
+      "markup": 710,
+      "annotation_threshold": 104,
+      "extraction_or_filter": 3
+    },
+    "input_zip": "mammotab_dataset_en_2026-11-01-rebuilt.zip",
+    "input_sha256": "21aac51e0010b6ce46df77647997e2ec24c59c31a4af67238130ef7787e1f731",
+    "input_tables": 1717199,
+    "reprocessed": 8058,
+    "checkpoint_sha256": "3575653652b86d402051b6ac82a12070b1bea2d775fc87c1eb348d5cde9ddd63",
+    "quarantine_sha256": "b50a3bf840d183229650bc09a044149379c3e1460e7442747cf60fc5a5e5db74",
+    "exclusions_sha256": "9e4fa2bd93aebf9d5b5ba4287ce8ff96fefb2b09fab85d69472ac30b98f2edb7",
+    "reprocessed_pages": 6642,
+    "repaired_tables": [
+      "enwiki-17810191-1",
+      "enwiki-17814648-1",
+      "enwiki-44160701-1"
+    ],
+    "layout_screened_from_checkpoint": 33100,
+    "layout_xml_pages": 16993,
+    "layout_reannotation_pages": 469
+  },
+  "llm_model": null,
+  "column_evidence_policy": "column-evidence-v2",
+  "column_evidence_experiment": {
+    "base": "mammotab_dataset_en_2026-11-01-quality.zip",
+    "base_sha256": "1eb68a18b74a3f439006cfce09dbd705ab33789832c3c3fa8cdae9843c2880dd",
+    "runtime": "python-3.12.16",
+    "seed": 0,
+    "policy": "column-evidence-v2",
+    "resolver_sha256": "dee90d0840e0469faf99acaab34ccb4368ee21aa53b84dc2db618ed7efafc3e7",
+    "attempts": 1176,
+    "links": 230,
+    "inferences": 0,
+    "outcomes": {
+      "insufficient": 946,
+      "assigned": 230
+    },
+    "candidate_tables": 985,
+    "admissions": 2,
+    "attempts_including_rejected": 1178,
+    "cohort": "Quality input checkpoint including previously excluded tables"
+  },
+  "cea_equivalences": [
+    {
+      "table_id": "enwiki-65265844-36",
+      "row": 8,
+      "column": 1,
+      "canonical": "Q105718143",
+      "alternative": "Q141872481"
+    },
+    {
+      "table_id": "enwiki-79776255-8",
+      "row": 8,
+      "column": 1,
+      "canonical": "Q105718143",
+      "alternative": "Q141872481"
+    },
+    {
+      "table_id": "enwiki-80452962-1",
+      "row": 79,
+      "column": 0,
+      "canonical": "Q105718143",
+      "alternative": "Q141872481"
+    },
+    {
+      "table_id": "enwiki-83576779-1",
+      "row": 19,
+      "column": 1,
+      "canonical": "Q105718143",
+      "alternative": "Q141872481"
+    }
+  ],
+  "sha256": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6",
+  "source": "mammotab_dataset_en_2026-11-01-quality-rules-corrected.zip",
+  "bytes": 5931732800,
+  "inputs": {
+    "enwiki": {
+      "enwiki-2026-11-01-p10p1108870.xml.bz2": {
+        "bytes": 2692411326,
+        "sha256": "5551a63a382156a568b08d1f4a3561190012d95301f2aaf8a06979c2e3e0c6b9"
+      },
+      "enwiki-2026-11-01-p1108872p3856167.xml.bz2": {
+        "bytes": 2807168214,
+        "sha256": "6def025de7a37bd14603d99e326cabb86f40efbc05ad56c59bebe128c9e420c8"
+      },
+      "enwiki-2026-11-01-p13004135p18449442.xml.bz2": {
+        "bytes": 2568192127,
+        "sha256": "62943ccf403962679409e387d5e9d90a691e31e4b94dff241bbd4b14a9126c1d"
+      },
+      "enwiki-2026-11-01-p18449444p23662496.xml.bz2": {
+        "bytes": 2569038680,
+        "sha256": "5e5782175ce0e74eeae182218967cbe60df5b5b288a8635ecfa3d204e71f26b4"
+      },
+      "enwiki-2026-11-01-p23662497p28635110.xml.bz2": {
+        "bytes": 2521584973,
+        "sha256": "470671f52416e3a6eb5fa896137965188b239c13ae3d259a05800d4e5926c477"
+      },
+      "enwiki-2026-11-01-p28635111p33726592.xml.bz2": {
+        "bytes": 2474665756,
+        "sha256": "7d0d46c898befc8beb6947e71add12a83f3df81b62a23808f7f856501f3fb8bd"
+      },
+      "enwiki-2026-11-01-p33726593p38775512.xml.bz2": {
+        "bytes": 2475759255,
+        "sha256": "98b4942b07c0e24dc996b947119ba1559290737ae04351c192e853062a0a26f1"
+      },
+      "enwiki-2026-11-01-p3856168p7952925.xml.bz2": {
+        "bytes": 2722392358,
+        "sha256": "b60b96abee592616472f7badf4f8bbf895b1ec49bf18739fa828d02b9ef03e63"
+      },
+      "enwiki-2026-11-01-p38775513p43447715.xml.bz2": {
+        "bytes": 2389148460,
+        "sha256": "3fbb1718cc5b3205263e10d2bfa39f00681e41c8a2993b1afa47d5b94f7eaf11"
+      },
+      "enwiki-2026-11-01-p43447717p48234152.xml.bz2": {
+        "bytes": 2152836948,
+        "sha256": "caae4b3e6a285e4997ff61484f98beef71ecb6871168d174cbdbe788c60594d2"
+      },
+      "enwiki-2026-11-01-p48234153p53377742.xml.bz2": {
+        "bytes": 2393620893,
+        "sha256": "d3d8bdd8da083f4a3140cfcf9c7fca0081cd82122300c52dac066c3c57a7b485"
+      },
+      "enwiki-2026-11-01-p53377744p58091702.xml.bz2": {
+        "bytes": 2350775790,
+        "sha256": "cee6022fb847d945044f8ea7f7dbd518db6b8fb4e831c7f445dba7c47a4e6fb7"
+      },
+      "enwiki-2026-11-01-p58091703p62793777.xml.bz2": {
+        "bytes": 2330720550,
+        "sha256": "73c019136267c0196ed70aaee769c55e999564c09eee4aa190b68224a3c6aa24"
+      },
+      "enwiki-2026-11-01-p62793778p67100832.xml.bz2": {
+        "bytes": 2269099855,
+        "sha256": "8792ed82568042cd1f96ca044c4f010709eef27958d95ae7c93ddf7f32557c6e"
+      },
+      "enwiki-2026-11-01-p67100833p71248853.xml.bz2": {
+        "bytes": 2282048299,
+        "sha256": "c4f743077c9b759e02f6d16705a9435064fd536d25fc292ef19ead27a3e4ae97"
+      },
+      "enwiki-2026-11-01-p71248854p75691483.xml.bz2": {
+        "bytes": 2350612721,
+        "sha256": "6a62c890439f1ccb08fa9f3d86b54ae8b84c43e22a9deb678ae1e0e00efaa7d5"
+      },
+      "enwiki-2026-11-01-p75691485p80168733.xml.bz2": {
+        "bytes": 2405296279,
+        "sha256": "c8f465d8c044df3ac98e71998469f7276c4ec44e1b45c9f19f6e8b447072db91"
+      },
+      "enwiki-2026-11-01-p7952928p13004134.xml.bz2": {
+        "bytes": 2637631079,
+        "sha256": "3f8566e6088e1db6a55ffe176be511dc4744a0cae489a7e2e1c7436fb6e024c5"
+      },
+      "enwiki-2026-11-01-p80168734p84667105.xml.bz2": {
+        "bytes": 2350118017,
+        "sha256": "14ae29528467b4a62a3f678c30dbb5d8d66bede2d15173d8ac6780797f0dc3cb"
+      }
+    },
+    "wikidata": {
+      "name": "wikidata-20261123-all.json.bz2",
+      "sha1": "2652ae0ada0f8a97a6ea6b7d78dc8eadd5ad41ff",
+      "bytes": 104096315173,
+      "sha256": "241baa3aed665f24d127781c8e216ea7d9be00b92f3c5ba696e189ba96860516"
+    },
+    "index": {
+      "bytes": 52138860544,
+      "sha256": "8b06b03c9b38ef4b1aa399f1a56f8ee062b470808ba1321e85f320bb64a6273c"
+    }
+  },
+  "code_bundle": {
+    "name": "mammotab-en-2026-11-01-rules-source.zip",
+    "sha256": "963f029cf6ef45c6668680c4ef246551b4006280ea8e3c75452e1c16fc5fdaf7",
+    "inventories": {
+      "sources.sha256": {
+        "files": 342,
+        "sha256": "429f8e904a25675d750cc66b0a36a271961a72b70c0228b87e641e6fcdadb612"
+      },
+      "input.sha256": {
+        "files": 26,
+        "sha256": "dd44656384f76bc580f6068046a483fbc9a4f66bb4405cfd4608ddf483a65edf"
+      }
+    },
+    "xml_lookup_files": {
+      "titoli_osservati.csv": "6eaaa08ff1acd7d7ba3dddb9b05f27950aab18439d0c24df54eeb30f82bc9e86",
+      "aggiunte.csv": "9ce7f0ad7ccafa7f64f2c642e02d982be4cdb611d263de890c32912cb1f5f128"
+    }
+  },
+  "title_lists": [
+    {
+      "name": "enwiki_20261101_title_conflicts.txt",
+      "titles": 749,
+      "sha256": "1abe50d03f55c6de5208e578a4e756e0d59b3c220e64c62b767e1878da026c52"
+    },
+    {
+      "name": "enwiki_20261101_additional_conflicts.txt",
+      "titles": 1434,
+      "sha256": "32f4a9fa40b1de69c3e2d1ea88ef77d40cf9b40e76414256a890d6eb2fd95b32"
+    }
+  ],
+  "index_schema": 2,
+  "timing": {
+    "initial_build": {
+      "start_utc": "2026-12-14T19:22:04.095953+00:00",
+      "end_utc": "2026-12-15T15:58:48.752823+00:00",
+      "attempt": 1,
+      "scope": "from_empty",
+      "elapsed_ns": 74204349989542,
+      "utc_elapsed_seconds": 74204.65687,
+      "generation_ns": 44483275162209,
+      "index_reused": false,
+      "index_ready_ns": 29720873737750,
+      "xml_ready_ns": 13507716456708,
+      "source": "mammotab_dataset_en_2026-11-01-rebuilt.zip",
+      "sha256": "21aac51e0010b6ce46df77647997e2ec24c59c31a4af67238130ef7787e1f731",
+      "bytes": 7002625989,
+      "tables": 1717199
+    },
+    "selection_start_utc": "2026-12-16T10:22:34.126608+00:00",
+    "export_completed_utc": "2026-12-16T10:31:12.371934+00:00",
+    "selection_to_completion_s": 518.245326,
+    "export_start_utc": "2026-12-16T10:25:03.648165+00:00",
+    "export_including_graph_checks_s": 368.72174420789815,
+    "concurrent_replay_first_log_utc": "2026-12-16T10:27:39.425045+00:00",
+    "concurrent_replay_last_log_utc": "2026-12-16T10:30:33.929391+00:00",
+    "archive_comparison_s": 155.18636229191907
+  },
+  "columns": {
+    "ne_cols": 5116713,
+    "lit_cols": 3439870
+  },
+  "rule_selection": {
+    "trace_sha256": "b444e33d9c7a7a7b5536d7499d16e681d630114f10e19cbd37eb0edecf713570",
+    "retained": {
+      "tables": 1640075,
+      "unresolved_linked": 664870,
+      "multiple_raw": 1203,
+      "screened_tables": 1008,
+      "candidate_tables": 983,
+      "attempts": 1174,
+      "options_3": 96,
+      "options_2": 677,
+      "reviewed_link": 73,
+      "options_7": 115,
+      "options_4": 11,
+      "options_5": 166,
+      "options_10": 2,
+      "options_6": 87,
+      "options_8": 12,
+      "options_9": 8,
+      "unique": 844
+    },
+    "excluded": {
+      "tables": 77124,
+      "replayed": 43742,
+      "tables_with_calls": 4,
+      "calls": 4,
+      "possible_admissions": 3,
+      "verified_replacement": 1315,
+      "blocked_before_qid_check": 33379,
+      "verified_from_xml": 107,
+      "blocked_before_annotation": 3
+    },
+    "outcomes": {
+      "common": {
+        "insufficient": 946,
+        "assigned": 228
+      },
+      "added": {
+        "assigned": 2
+      },
+      "excluded": {
+        "insufficient": 2
+      }
+    },
+    "assignment_sha256": "78c4864a4e3a5c1dc95ce340136ec54a1918434cde98cef857ac4668323a3451",
+    "tables": 167,
+    "pages": 131,
+    "distinct_items": 23
+  },
+  "repeatability": {
+    "requests": 1178,
+    "tables_with_assignments": 167,
+    "insufficient": 948,
+    "decisions_evaluated": 4712,
+    "multiple_context_examples": 1104,
+    "assigned": 230,
+    "variants": [
+      "original",
+      "reverse_candidates",
+      "reverse_examples",
+      "reverse_both"
+    ],
+    "isolated_run_identical": true,
+    "decisions_excluding_timing_sha256": "6c0c9bac2f7705c1f476a01f9aae9b67a5fd09fab89238bb454cdfd25337a0b8",
+    "llama_cpp_loaded": false
+  },
+  "rule_comparison": {
+    "additional_labels": {
+      "CEA": 17,
+      "CPA": 0,
+      "CTA": 1
+    },
+    "changed_targets": 0,
+    "comparisons": {
+      "attempt_tables": 985,
+      "attempts": 1176,
+      "cells": 164124868,
+      "changed_json": 985,
+      "cols": 8556595,
+      "column_evidence_links": 230,
+      "identical_csv": 1640077,
+      "identical_json": 1639092,
+      "new_llm_links": 0,
+      "original_llm_links": 213,
+      "rows": 31985791,
+      "tables": 1640077,
+      "tables_with_links": 167
+    },
+    "duplicates": 0,
+    "elapsed_s": 155.18636229191907,
+    "gguf": {
+      "bytes": 5931719502,
+      "metadata_sha256": {
+        "mammostats_semtab.json": "ceb9c801d1e76885e47a4f7feecb1a34e9e84d15911026ebffbe57c518b1b5ac",
+        "manifest.json": "ca0ffd8985979285152dfe4b856a44e8916df68245c85869ab6e69c6205b193f"
+      },
+      "name": "mammotab_dataset_en_2026-11-01-quality-gguf-final.zip",
+      "sha256": "4a24f1a3ae65788968e35ace378a47c2088da3951ba1ff4ffb9d3db021be5f06",
+      "task_sha256": {
+        "gt/CEA_mammotab_gt.csv": "4b1c5b97e8da5d2691c20aa072bc9ed33ef699f9a65c5d6a418491ccd201446f",
+        "gt/CPA_mammotab_gt.csv": "54d7d258313cc6d8d40856d6b708c96a696f33da5dbff560e9d8e917524799ed",
+        "gt/CTA_mammotab_gt.csv": "8251c41fd421f4f04a035e846e686e263517301311da673cf91ebc5ab9e47baf",
+        "target/CEA_mammotab_target.csv": "054cb934617377438bd210e4e38d53d748314cbe06d3b2762606fd7b25d935c5",
+        "target/CPA_mammotab_target.csv": "48713a50c4d08488c363b32cc601a5100b7ca1b7e843125dc3f542efc8d99626",
+        "target/CTA_mammotab_target.csv": "e17d12c5628e582ca5e5e7cfa426c18e614db89525c137c44a516363ac67085a"
+      }
+    },
+    "out_of_range": 0,
+    "rules": {
+      "bytes": 5931735376,
+      "metadata_sha256": {
+        "mammostats_semtab.json": "5ce9f99649fe8d051310b2058490edb90ab7268a98444eb82ecbca6ad71e650f",
+        "manifest.json": "1b8b95271d45bb52c1d270fa721e3615bcc4f620734d1b0d4ee7d955a993ceb9"
+      },
+      "name": "mammotab_dataset_en_2026-11-01-quality-rules.zip",
+      "sha256": "77bca578f6a1ea88b0086dd3b9ab9f7faf54d000b9b26df82aaec6eea8a00d69",
+      "task_sha256": {
+        "gt/CEA_mammotab_gt.csv": "10f4fa4145f56ae4e225f5c88c7873873d691bf3d8c56c8033b8f9856d010544",
+        "gt/CPA_mammotab_gt.csv": "54d7d258313cc6d8d40856d6b708c96a696f33da5dbff560e9d8e917524799ed",
+        "gt/CTA_mammotab_gt.csv": "40d87b44d226dee41dd7449a380122ee576ed7951cdcffaaa22119ca1651feb8",
+        "target/CEA_mammotab_target.csv": "054cb934617377438bd210e4e38d53d748314cbe06d3b2762606fd7b25d935c5",
+        "target/CPA_mammotab_target.csv": "48713a50c4d08488c363b32cc601a5100b7ca1b7e843125dc3f542efc8d99626",
+        "target/CTA_mammotab_target.csv": "e17d12c5628e582ca5e5e7cfa426c18e614db89525c137c44a516363ac67085a"
+      }
+    },
+    "tasks": {
+      "CEA": {
+        "assigned": 43244511,
+        "nil": 2600407,
+        "restored_original_sha256": "4b1c5b97e8da5d2691c20aa072bc9ed33ef699f9a65c5d6a418491ccd201446f",
+        "rows": 67554192,
+        "sha256": "10f4fa4145f56ae4e225f5c88c7873873d691bf3d8c56c8033b8f9856d010544",
+        "tables": 1640077,
+        "target_sha256": "054cb934617377438bd210e4e38d53d748314cbe06d3b2762606fd7b25d935c5",
+        "unknown": 21709274
+      },
+      "CPA": {
+        "assigned": 525174,
+        "nil": 0,
+        "restored_original_sha256": "54d7d258313cc6d8d40856d6b708c96a696f33da5dbff560e9d8e917524799ed",
+        "rows": 525174,
+        "sha256": "54d7d258313cc6d8d40856d6b708c96a696f33da5dbff560e9d8e917524799ed",
+        "tables": 303755,
+        "target_sha256": "48713a50c4d08488c363b32cc601a5100b7ca1b7e843125dc3f542efc8d99626",
+        "unknown": 0
+      },
+      "CTA": {
+        "assigned": 1903857,
+        "nil": 0,
+        "restored_original_sha256": "8251c41fd421f4f04a035e846e686e263517301311da673cf91ebc5ab9e47baf",
+        "rows": 8556595,
+        "sha256": "40d87b44d226dee41dd7449a380122ee576ed7951cdcffaaa22119ca1651feb8",
+        "tables": 1640077,
+        "target_sha256": "e17d12c5628e582ca5e5e7cfa426c18e614db89525c137c44a516363ac67085a",
+        "unknown": 6652738
+      }
+    }
+  },
+  "gguf_fields": [
+    "gguf_control",
+    "gguf_experiment",
+    "model_revision",
+    "comparison",
+    "selection",
+    "reversed_candidates",
+    "review_sha256"
+  ],
+  "gguf_control": {
+    "source": "mammotab_dataset_en_2026-11-01-quality-gguf-final.zip",
+    "sha256": "4a24f1a3ae65788968e35ace378a47c2088da3951ba1ff4ffb9d3db021be5f06",
+    "bytes": 5931719502,
+    "llm_model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "task_sha256": {
+      "gt/CEA_mammotab_gt.csv": "4b1c5b97e8da5d2691c20aa072bc9ed33ef699f9a65c5d6a418491ccd201446f",
+      "target/CEA_mammotab_target.csv": "054cb934617377438bd210e4e38d53d748314cbe06d3b2762606fd7b25d935c5",
+      "gt/CTA_mammotab_gt.csv": "8251c41fd421f4f04a035e846e686e263517301311da673cf91ebc5ab9e47baf",
+      "target/CTA_mammotab_target.csv": "e17d12c5628e582ca5e5e7cfa426c18e614db89525c137c44a516363ac67085a",
+      "gt/CPA_mammotab_gt.csv": "54d7d258313cc6d8d40856d6b708c96a696f33da5dbff560e9d8e917524799ed",
+      "target/CPA_mammotab_target.csv": "48713a50c4d08488c363b32cc601a5100b7ca1b7e843125dc3f542efc8d99626"
+    },
+    "distinct_items": 3445428,
+    "code_bundle": {
+      "name": "mammotab-2026-v3.0-alpha-reproduction.zip",
+      "sha256": "b99631bd0a3251fd6be26edba220c3704774f685be95a186919882db6208d333"
+    },
+    "selection_start_utc": "2026-12-15T22:27:27.277635+00:00",
+    "export_completed_utc": "2026-12-15T22:35:28.381388+00:00",
+    "order_check_start_utc": "2026-12-15T22:29:04.754309+00:00",
+    "order_check_end_utc": "2026-12-15T22:33:21.662135+00:00"
+  },
+  "gguf_experiment": {
+    "base": "mammotab_dataset_en_2026-11-01-quality.zip",
+    "base_sha256": "1eb68a18b74a3f439006cfce09dbd705ab33789832c3c3fa8cdae9843c2880dd",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "runtime": "llama-cpp-python==0.3.38",
+    "temperature": 0,
+    "seed": 0,
+    "policy": "column-evidence-v2",
+    "resolver_sha256": "cc70cd78cb3961f38143fd2d29b9de3363f9cfd43c0f73c5c636dbdd28fa64ff",
+    "attempts": 1176,
+    "links": 213,
+    "inferences": 230,
+    "outcomes": {
+      "insufficient": 946,
+      "confirmed": 213,
+      "veto": 17
+    },
+    "candidate_tables": 985,
+    "admissions": 2,
+    "attempts_including_rejected": 1178,
+    "cohort": "Quality input checkpoint including previously excluded tables"
+  },
+  "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "comparison": {
+    "source": "confronto/confronto.json",
+    "sha256": "c7aecee7aae484f083e263f90a3a487511a692252db03ef129233a6c4e65b459",
+    "baseline": {
+      "source": "mammotab_dataset_en_2026-11-01-quality.zip",
+      "sha256": "1eb68a18b74a3f439006cfce09dbd705ab33789832c3c3fa8cdae9843c2880dd",
+      "tasks": {
+        "CPA": {
+          "gt": {
+            "sha256": "54d7d258313cc6d8d40856d6b708c96a696f33da5dbff560e9d8e917524799ed",
+            "rows": 525174,
+            "labels": {
+              "P": 525174
+            }
+          },
+          "target": {
+            "sha256": "48713a50c4d08488c363b32cc601a5100b7ca1b7e843125dc3f542efc8d99626",
+            "rows": 525174
+          }
+        },
+        "CTA": {
+          "gt": {
+            "sha256": "17045b6d56341a4dcc4ab89f69a6cc4096f354028f846b269710889c5bcec2e8",
+            "rows": 8556585,
+            "labels": {
+              "Q": 1903846,
+              "UNKNOWN": 6652739,
+              "NIL": 0
+            }
+          },
+          "target": {
+            "sha256": "ef952cd9fa963c8487b786670062490747b01963d3008cc3c052ed9bad94266a",
+            "rows": 8556585
+          }
+        },
+        "CEA": {
+          "gt": {
+            "sha256": "b4d4f44598be3fac8642c2115f6ffb316fac5424b86c630cc2a8fbc437b45532",
+            "rows": 67554167,
+            "labels": {
+              "Q": 43244277,
+              "UNKNOWN": 21709502,
+              "NIL": 2600388
+            }
+          },
+          "target": {
+            "sha256": "6e2cf513ce97690c840dde0ddac4a95fdd6d941df9b08e874827ef8683466c7e",
+            "rows": 67554167
+          }
+        }
+      },
+      "distinct_items": 3445406
+    },
+    "tables": {
+      "old": 1640075,
+      "new": 1640077,
+      "added": 2,
+      "removed": 0,
+      "same_csv": 1640075,
+      "different_csv": 0,
+      "same_json_bytes": 1639092,
+      "serialization_only": 0,
+      "json": 983,
+      "csv": 0
+    },
+    "differences": {
+      "retained": {
+        "CEA": {
+          "changed": 211,
+          "UNKNOWN->Q": 211
+        },
+        "aligned_CEA": {
+          "changed": 211,
+          "UNKNOWN->Q": 211
+        },
+        "CTA": {
+          "changed": 10,
+          "UNKNOWN->Q": 10
+        },
+        "CPA": {}
+      },
+      "added": {
+        "CEA": {
+          "new_only": 25,
+          "absent->Q": 6,
+          "absent->NIL": 19
+        },
+        "aligned_CEA": {
+          "new_only": 25,
+          "absent->Q": 6,
+          "absent->NIL": 19
+        },
+        "CTA": {
+          "new_only": 10,
+          "absent->UNKNOWN": 10
+        },
+        "CPA": {}
+      }
+    }
+  },
+  "selection": {
+    "trace_sha256": "6e35c7c1f77c00db961c9a70bb0ea19eadb13cd5ba757271008d2e879c010445",
+    "retained": {
+      "tables": 1640075,
+      "unresolved_linked": 664870,
+      "multiple_raw": 1203,
+      "screened_tables": 1008,
+      "llm_tables": 983,
+      "attempts": 1174,
+      "options_3": 96,
+      "options_2": 677,
+      "reviewed_link": 73,
+      "options_7": 115,
+      "options_4": 11,
+      "options_5": 166,
+      "options_10": 2,
+      "options_6": 87,
+      "options_8": 12,
+      "options_9": 8,
+      "unique": 844
+    },
+    "excluded": {
+      "tables": 77124,
+      "replayed": 43742,
+      "tables_with_calls": 4,
+      "calls": 4,
+      "possible_admissions": 3,
+      "verified_replacement": 1315,
+      "blocked_before_qid_check": 33379,
+      "verified_from_xml": 107,
+      "blocked_before_annotation": 3
+    },
+    "outcomes": {
+      "common": {
+        "insufficient": 946,
+        "confirmed": 211,
+        "veto": 17
+      },
+      "added": {
+        "confirmed": 2
+      },
+      "excluded": {
+        "insufficient": 2
+      }
+    },
+    "prompt_multiplicity": {
+      "confirmed": {
+        "1": 138,
+        "2": 8,
+        "3": 3,
+        "4": 3,
+        "38": 1
+      },
+      "veto": {
+        "1": 12,
+        "2": 1,
+        "3": 1
+      }
+    }
+  },
+  "reversed_candidates": {
+    "requests": 1178,
+    "inferences": 230,
+    "selected": 213,
+    "same": 1178,
+    "changed": 0,
+    "different_prompts": 0,
+    "different_proposals": 0
+  },
+  "review_sha256": "f2cf89e10443475ff5efa24e8460f415705be86fb8bd07c197a528bae9577586",
+  "checkpoint": {
+    "source": "mammotab_dataset_en_2026-11-01-quality-rules.zip",
+    "sha256": "77bca578f6a1ea88b0086dd3b9ab9f7faf54d000b9b26df82aaec6eea8a00d69",
+    "bytes": 5931735376,
+    "quality": {
+      "profile": "enwiki-20261101",
+      "min_qids_per_body_column": 3,
+      "require_one_qualifying_column": true,
+      "nil_counts_toward_threshold": false,
+      "title_conflicts": 2183,
+      "normalized_conflicts_sha256": "71424dd5b0359f711c97183cce2c19acbfd4dac56aee0cbcb1d66a53f295691e",
+      "kept": 1640077,
+      "excluded_after_annotation": {
+        "too_few_items": 31287,
+        "no_items": 12349,
+        "layout": 32669,
+        "markup": 710,
+        "annotation_threshold": 104,
+        "extraction_or_filter": 3
+      },
+      "input_zip": "mammotab_dataset_en_2026-11-01-rebuilt.zip",
+      "input_sha256": "21aac51e0010b6ce46df77647997e2ec24c59c31a4af67238130ef7787e1f731",
+      "input_tables": 1717199,
+      "reprocessed": 8058,
+      "checkpoint_sha256": "3575653652b86d402051b6ac82a12070b1bea2d775fc87c1eb348d5cde9ddd63",
+      "quarantine_sha256": "d076be924bcea4f9478fdaf4e8a349d1c2b9caa89b6bbd2f23682b5e4c41d4bf",
+      "exclusions_sha256": "2291ccbfd768f8f3166a42227a6981ad18b55bc17f65d377763ea795e7a1b135",
+      "reprocessed_pages": 6642,
+      "repaired_tables": [
+        "enwiki-17810191-1",
+        "enwiki-17814648-1",
+        "enwiki-44160701-1"
+      ],
+      "layout_screened_from_checkpoint": 33100,
+      "layout_xml_pages": 16993,
+      "layout_reannotation_pages": 469
+    },
+    "columns": {
+      "ne_cols": 5116719,
+      "lit_cols": 3439876
+    }
+  },
+  "projections": {
+    "gt/CEA_mammotab_gt.csv": {
+      "rows": 67554092,
+      "sha256": "0e259deb3c48bb929494532235337e555a2fe3c773ee80fdd67002738e829f85",
+      "none": {
+        "changed": 253,
+        "dropped": 25,
+        "sha256": "94688bde9b10321ae7f4b4b6cc5261bebb0f9fc626d65de9c508400819cdd1c8",
+        "rows": 67554067,
+        "items_removed": 234,
+        "unique_items_lost": 22
+      },
+      "veto": {
+        "changed": 17,
+        "dropped": 0,
+        "sha256": "494f0c5c1c098e3493f501113799bb70be1466ee4ce7c505774dbdeae2e769b1",
+        "rows": 67554092,
+        "items_removed": 17,
+        "unique_items_lost": 0
+      }
+    },
+    "target/CEA_mammotab_target.csv": {
+      "rows": 67554092,
+      "sha256": "40ad83b2792da17a851fd0ad1d5a249717a0c5603d1ee98db077f7e5fa7ba6bf",
+      "none": {
+        "changed": 25,
+        "dropped": 25,
+        "sha256": "f7c0f049da854b27bfed3460c526e5c67248e36f11c499978571874e9fa609ed",
+        "rows": 67554067
+      },
+      "veto": {
+        "changed": 0,
+        "dropped": 0,
+        "sha256": "40ad83b2792da17a851fd0ad1d5a249717a0c5603d1ee98db077f7e5fa7ba6bf",
+        "rows": 67554092
+      }
+    },
+    "gt/CTA_mammotab_gt.csv": {
+      "rows": 8556583,
+      "sha256": "69426d1915f5eab99c623a6f8d4518ecf673a96249d8a37c6232bb5d42d174fd",
+      "none": {
+        "changed": 21,
+        "dropped": 10,
+        "sha256": "73327c21ec6a6f267fa4a8a259a98842ad3d7ace2327da85ff318f4b7009e938",
+        "rows": 8556573
+      },
+      "veto": {
+        "changed": 1,
+        "dropped": 0,
+        "sha256": "f5a25ec323ea8970e06dda7436c215863241bb164dab3ad16ffacbba276f737e",
+        "rows": 8556583
+      }
+    },
+    "target/CTA_mammotab_target.csv": {
+      "rows": 8556583,
+      "sha256": "4cb51b0aaaef00407103db9da895972b9b72e75af06fb10da1e012d655a2db52",
+      "none": {
+        "changed": 10,
+        "dropped": 10,
+        "sha256": "108919d8a7475e7e69db4a2a208a90e82ebef614314f5c5b179df0205fc54c9a",
+        "rows": 8556573
+      },
+      "veto": {
+        "changed": 0,
+        "dropped": 0,
+        "sha256": "4cb51b0aaaef00407103db9da895972b9b72e75af06fb10da1e012d655a2db52",
+        "rows": 8556583
+      }
+    },
+    "gt/CPA_mammotab_gt.csv": {
+      "rows": 524932,
+      "sha256": "cac2a22e2336a5039eb1bc492c1f88a7d2e64742be67230bedcce3b2ce635d52",
+      "none": {
+        "changed": 0,
+        "dropped": 0,
+        "sha256": "cac2a22e2336a5039eb1bc492c1f88a7d2e64742be67230bedcce3b2ce635d52",
+        "rows": 524932
+      },
+      "veto": {
+        "changed": 0,
+        "dropped": 0,
+        "sha256": "cac2a22e2336a5039eb1bc492c1f88a7d2e64742be67230bedcce3b2ce635d52",
+        "rows": 524932
+      }
+    },
+    "target/CPA_mammotab_target.csv": {
+      "rows": 524932,
+      "sha256": "aa946f06b9341fbef7a633a0318b60903d174b1e98e04eb3b80f46d50572864c",
+      "none": {
+        "changed": 0,
+        "dropped": 0,
+        "sha256": "aa946f06b9341fbef7a633a0318b60903d174b1e98e04eb3b80f46d50572864c",
+        "rows": 524932
+      },
+      "veto": {
+        "changed": 0,
+        "dropped": 0,
+        "sha256": "aa946f06b9341fbef7a633a0318b60903d174b1e98e04eb3b80f46d50572864c",
+        "rows": 524932
+      }
+    }
+  },
+  "correction_kit": {
+    "regression_tests_per_copy": 31,
+    "archive": "mammotab-en-2026-11-01-rules-corrected-source.zip",
+    "sha256": "57cbe482b0850bf32fd6f4a590adbab001038259b286f25f9094a81357f5f62c",
+    "files_checked": 552,
+    "pilot_identical": true,
+    "vetoes_identical": true,
+    "decisions_identical": true
+  },
+  "corrections": {
+    "verification": {
+      "old_sha256": "77bca578f6a1ea88b0086dd3b9ab9f7faf54d000b9b26df82aaec6eea8a00d69",
+      "sha256": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6",
+      "archive": "mammotab_dataset_en_2026-11-01-quality-rules-corrected.zip",
+      "checks": {
+        "corrected_cea": 61,
+        "recovered_text": 53,
+        "header_tables": 588,
+        "projected_tables": 751,
+        "changed_csv": 38,
+        "changed_json": 646,
+        "retired_draft_type": 1,
+        "quarantined_cea_edits": 4,
+        "excluded": 2,
+        "tables": 1640075,
+        "checked_csv_json": 3280150
+      },
+      "tasks": {
+        "CEA": {
+          "rows": 67554092,
+          "removed": 100,
+          "relabelled": 61,
+          "projected": 53589,
+          "gt": "0e259deb3c48bb929494532235337e555a2fe3c773ee80fdd67002738e829f85",
+          "target": "40ad83b2792da17a851fd0ad1d5a249717a0c5603d1ee98db077f7e5fa7ba6bf"
+        },
+        "CTA": {
+          "rows": 8556583,
+          "removed": 12,
+          "relabelled": 4,
+          "projected": 3715,
+          "gt": "69426d1915f5eab99c623a6f8d4518ecf673a96249d8a37c6232bb5d42d174fd",
+          "target": "4cb51b0aaaef00407103db9da895972b9b72e75af06fb10da1e012d655a2db52"
+        },
+        "CPA": {
+          "rows": 524932,
+          "removed": 242,
+          "relabelled": 0,
+          "projected": 242,
+          "gt": "cac2a22e2336a5039eb1bc492c1f88a7d2e64742be67230bedcce3b2ce635d52",
+          "target": "aa946f06b9341fbef7a633a0318b60903d174b1e98e04eb3b80f46d50572864c"
+        }
+      },
+      "seconds": 107.622
+    },
+    "changes": {
+      "text": 53,
+      "changes": 65,
+      "removed": 242,
+      "headers": 588,
+      "replaced": 28
+    },
+    "layout": {
+      "tables_years": 373,
+      "tables_party": 207,
+      "anni": 10029,
+      "allineamento": 10874,
+      "old_sample_years": 3
+    },
+    "extraction": {
+      "matched": 564,
+      "differences": {
+        "enwiki-441573-12": {
+          "revision": 1347311816,
+          "rows": 4,
+          "target_col_changed": false,
+          "columns": [
+            [
+              4,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-3575432-1": {
+          "revision": 1245958109,
+          "rows": 70,
+          "target_col_changed": true,
+          "columns": [
+            [
+              3,
+              12,
+              "sparse"
+            ]
+          ]
+        },
+        "enwiki-3796005-14": {
+          "revision": 1318309564,
+          "rows": 6,
+          "target_col_changed": false,
+          "columns": [
+            [
+              4,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-14811493-1": {
+          "revision": 1339694815,
+          "rows": 9,
+          "target_col_changed": false,
+          "columns": [
+            [
+              1,
+              0,
+              "sparse"
+            ]
+          ]
+        },
+        "enwiki-25001976-17": {
+          "revision": 1359203799,
+          "rows": 5,
+          "target_col_changed": false,
+          "columns": [
+            [
+              5,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-38426245-32": {
+          "revision": 1381929178,
+          "rows": 3,
+          "target_col_changed": false,
+          "columns": [
+            [
+              2,
+              3,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-4537385-12": {
+          "revision": 1332098849,
+          "rows": 3,
+          "target_col_changed": false,
+          "columns": [
+            [
+              4,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-47000597-1": {
+          "revision": 1382445234,
+          "rows": 5,
+          "target_col_changed": false,
+          "columns": [
+            [
+              3,
+              0,
+              "sparse"
+            ],
+            [
+              4,
+              0,
+              "sparse"
+            ]
+          ]
+        },
+        "enwiki-49192591-1": {
+          "revision": 1382850295,
+          "rows": 24,
+          "target_col_changed": false,
+          "columns": [
+            [
+              2,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-52965819-53": {
+          "revision": 1382979834,
+          "rows": 11,
+          "target_col_changed": false,
+          "columns": [
+            [
+              1,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-52965819-55": {
+          "revision": 1382979834,
+          "rows": 28,
+          "target_col_changed": false,
+          "columns": [
+            [
+              0,
+              6,
+              "constant"
+            ],
+            [
+              1,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-71953245-2": {
+          "revision": 1379328159,
+          "rows": 14,
+          "target_col_changed": false,
+          "columns": [
+            [
+              2,
+              0,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-8283591-12": {
+          "revision": 1303036526,
+          "rows": 12,
+          "target_col_changed": false,
+          "columns": [
+            [
+              4,
+              0,
+              "sparse"
+            ]
+          ]
+        },
+        "enwiki-80601065-1": {
+          "revision": 1380255641,
+          "rows": 7,
+          "target_col_changed": false,
+          "columns": [
+            [
+              4,
+              0,
+              "sparse"
+            ]
+          ]
+        },
+        "enwiki-80601065-6": {
+          "revision": 1380255641,
+          "rows": 12,
+          "target_col_changed": false,
+          "columns": [
+            [
+              3,
+              12,
+              "constant"
+            ]
+          ]
+        },
+        "enwiki-20948359-16": {
+          "revision": 1367724300,
+          "rows": 4,
+          "target_col_changed": false,
+          "columns": [
+            [
+              4,
+              0,
+              "constant"
+            ]
+          ]
+        }
+      }
+    },
+    "deltas": {
+      "CEA_Q_UNKNOWN": 33,
+      "CEA_Q_Q": 28,
+      "CEA_UNKNOWN_absent": 87,
+      "CEA_Q_absent": 12,
+      "CEA_NIL_absent": 1,
+      "CTA_Q_UNKNOWN": 4,
+      "CTA_UNKNOWN_absent": 12,
+      "CPA_P_absent": 242
+    },
+    "ledger_sha256": "56469ac4748040a9ca5d6f67df74b375766aa2111a6f30fe34ce81916a54aba2",
+    "start": "2026-12-16T12:12:06.760718+00:00",
+    "workers": 5,
+    "seconds": 222.94212762499228
+  }
+}

@@ -3,48 +3,48 @@
     {
       "branch": "person",
       "matches": 0,
-      "misses": 68,
-      "predictions": 68,
+      "misses": 67,
+      "predictions": 67,
       "split": "validation",
       "title_kind": "alias"
     },
     {
       "branch": "person",
-      "matches": 112287,
+      "matches": 108952,
       "misses": 0,
-      "predictions": 112287,
+      "predictions": 108952,
       "split": "validation",
       "title_kind": "canonical"
     },
     {
       "branch": "person",
-      "matches": 63,
+      "matches": 62,
       "misses": 22,
-      "predictions": 85,
+      "predictions": 84,
       "split": "validation",
       "title_kind": "redirect"
     },
     {
       "branch": "two_canonical",
       "matches": 0,
-      "misses": 273,
-      "predictions": 273,
+      "misses": 268,
+      "predictions": 268,
       "split": "validation",
       "title_kind": "alias"
     },
     {
       "branch": "two_canonical",
-      "matches": 527269,
+      "matches": 519024,
       "misses": 0,
-      "predictions": 527269,
+      "predictions": 519024,
       "split": "validation",
       "title_kind": "canonical"
     },
     {
       "branch": "two_canonical",
-      "matches": 153,
-      "misses": 29,
-      "predictions": 182,
+      "matches": 150,
+      "misses": 26,
+      "predictions": 176,
       "split": "validation",
       "title_kind": "redirect"
     },
@@ -83,48 +83,48 @@
     {
       "branch": "person",
       "matches": 0,
-      "misses": 68,
-      "predictions": 68,
+      "misses": 67,
+      "predictions": 67,
       "split": "validation_without_reviewed_pages",
       "title_kind": "alias"
     },
     {
       "branch": "person",
-      "matches": 112226,
+      "matches": 108891,
       "misses": 0,
-      "predictions": 112226,
+      "predictions": 108891,
       "split": "validation_without_reviewed_pages",
       "title_kind": "canonical"
     },
     {
       "branch": "person",
-      "matches": 63,
+      "matches": 62,
       "misses": 22,
-      "predictions": 85,
+      "predictions": 84,
       "split": "validation_without_reviewed_pages",
       "title_kind": "redirect"
     },
     {
       "branch": "two_canonical",
       "matches": 0,
-      "misses": 273,
-      "predictions": 273,
+      "misses": 268,
+      "predictions": 268,
       "split": "validation_without_reviewed_pages",
       "title_kind": "alias"
     },
     {
       "branch": "two_canonical",
-      "matches": 526818,
+      "matches": 518573,
       "misses": 0,
-      "predictions": 526818,
+      "predictions": 518573,
       "split": "validation_without_reviewed_pages",
       "title_kind": "canonical"
     },
     {
       "branch": "two_canonical",
-      "matches": 153,
-      "misses": 29,
-      "predictions": 182,
+      "matches": 150,
+      "misses": 26,
+      "predictions": 176,
       "split": "validation_without_reviewed_pages",
       "title_kind": "redirect"
     },
@@ -146,5 +146,5 @@
     }
   ],
   "pages": 11,
-  "sha256": "fb79e9c97b4be9ade296c6e3cf34391235d18107ba9dbfdc6d0383a22f70c1f5"
+  "sha256": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6"
 }

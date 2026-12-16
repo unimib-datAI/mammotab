@@ -1,0 +1,310 @@
+table	row	column	group	prior	released	proposed	form	review
+enwiki-11057611-1	57	0	changed	Q3710010	UNKNOWN			abstention
+enwiki-11389280-2	182	0	changed	Q526725	Q11498752	Q11498752		replacement
+enwiki-12407058-8	3	2	disputed	Q3055549	Q3055549			incompatible
+enwiki-12407058-8	5	2	disputed	Q3055549	Q3055549			incompatible
+enwiki-12407058-8	14	2	disputed	Q3055549	Q3055549			incompatible
+enwiki-12407058-8	16	2	disputed	Q3055549	Q3055549			incompatible
+enwiki-14193443-1	61	1	changed	Q130355940	UNKNOWN			abstention
+enwiki-14193443-1	62	1	changed	Q130355940	UNKNOWN			abstention
+enwiki-14193443-1	165	1	changed	Q130355940	UNKNOWN			abstention
+enwiki-14298362-1	0	6	changed	Q92800742	UNKNOWN	Q7309511		abstention_possible
+enwiki-14298362-1	4	6	changed	Q92800742	UNKNOWN	Q7309511		abstention_possible
+enwiki-14298362-1	17	6	changed	Q92800742	UNKNOWN	Q7309511		abstention_possible
+enwiki-16558283-1	228	1	changed	Q4908051	Q861928	Q861928		replacement
+enwiki-16558283-1	293	1	changed	Q4908051	Q861928	Q861928		replacement
+enwiki-16558283-1	348	1	changed	Q4908051	Q861928	Q861928		replacement
+enwiki-17029934-2	52	4	changed	Q3055549	Q7846963	Q7846963		replacement
+enwiki-19290261-2	182	1	changed	Q4908051	Q861928	Q861928		replacement
+enwiki-19451202-1	66	2	disputed	Q20961802	Q20961802	Q131401809		incompatible
+enwiki-19451202-1	90	2	disputed	Q20961802	Q20961802	Q131401809		incompatible
+enwiki-19451202-1	126	2	disputed	Q20961802	Q20961802	Q131401809		incompatible
+enwiki-19451202-1	205	2	changed	Q5276809	Q30604191	Q30604191		replacement
+enwiki-19451202-1	236	2	changed	Q5276809	Q30604191	Q30604191		replacement
+enwiki-19451202-1	290	2	changed	Q5276809	Q30604191	Q30604191		replacement
+enwiki-2039725-4	8	3	changed	Q7803401	UNKNOWN			abstention
+enwiki-2039725-4	30	3	changed	Q7803401	UNKNOWN			abstention
+enwiki-2047545-4	10	3	changed	Q7803401	UNKNOWN			abstention
+enwiki-21506445-3	1	1	revisited	Q3348058	Q3348058	Q12233159		granularity
+enwiki-21721631-1	9	0	changed	Q2981246	UNKNOWN	Q113116041		abstention_strong
+enwiki-24316025-2	3	2	changed	Q130425064				excluded
+enwiki-24316025-2	10	2	changed	Q130425064				excluded
+enwiki-2469266-1	24	3	changed	Q139236508	Q29363531	Q29363531		replacement
+enwiki-2469266-1	33	3	changed	Q139236508	Q29363531	Q29363531		replacement
+enwiki-2469266-1	45	3	changed	Q139236508	Q29363531	Q29363531		replacement
+enwiki-2469266-1	48	3	changed	Q139236508	Q29363531	Q29363531		replacement
+enwiki-253958-1	5	0	disputed	Q512912	Q512912	Q97180345		incompatible
+enwiki-40307615-12	7	0	changed	Q130425064	UNKNOWN			abstention
+enwiki-40307615-55	7	0	changed	Q130425064	UNKNOWN			abstention
+enwiki-42247433-1	57	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247440-1	24	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247440-1	33	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247440-1	53	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247440-1	66	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247440-1	76	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247451-1	15	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247451-1	30	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247451-1	54	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247451-1	71	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247451-1	84	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247451-1	92	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247462-1	27	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247462-1	71	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-42247471-1	12	2	changed	Q7367221	Q15430473	Q15430473		replacement
+enwiki-44102031-1	19	3	disputed	Q61781898	Q61781898	Q3023739		incompatible
+enwiki-44102031-1	29	3	disputed	Q61781898	Q61781898	Q3023739		incompatible
+enwiki-44102031-1	33	3	disputed	Q61781898	Q61781898	Q3023739		incompatible
+enwiki-44107775-2	4	5	revisited	Q1145731	Q1145731			metonymy
+enwiki-62503776-3	3	2	changed	Q130425064				excluded
+enwiki-62503776-3	10	2	changed	Q130425064				excluded
+enwiki-63565753-1	3	0	changed	Q31191563	UNKNOWN			abstention
+enwiki-63565753-1	136	0	changed	Q15388533	UNKNOWN			abstention
+enwiki-63565753-1	163	0	changed	Q6380345	UNKNOWN			abstention
+enwiki-63565753-1	223	0	changed	Q28527943	UNKNOWN			abstention
+enwiki-63565753-1	228	0	changed	Q28527943	UNKNOWN			abstention
+enwiki-63565753-1	236	0	changed	Q6079141	UNKNOWN			abstention
+enwiki-63565753-1	244	0	changed	Q30035427	UNKNOWN			abstention
+enwiki-63565753-1	259	0	changed	Q6008357	UNKNOWN			abstention
+enwiki-63565753-1	267	0	changed	Q18634346	UNKNOWN			abstention
+enwiki-63565753-1	282	0	changed	Q6087144	UNKNOWN			abstention
+enwiki-63565753-1	289	2	disputed	Q19895333	Q19895333			incompatible
+enwiki-63565753-1	290	0	changed	Q28358464	UNKNOWN			abstention
+enwiki-63565753-1	296	0	changed	Q18201858	UNKNOWN			abstention
+enwiki-63565753-1	299	0	changed	Q18201858	UNKNOWN			abstention
+enwiki-63565753-1	305	0	changed	Q6079141	UNKNOWN			abstention
+enwiki-63565753-1	310	0	changed	Q18634346	UNKNOWN			abstention
+enwiki-63565753-1	311	0	changed	Q12809532	UNKNOWN			abstention
+enwiki-63565753-1	332	0	changed	Q12809520	UNKNOWN	Q6023512		abstention_strong
+enwiki-63565753-1	337	0	changed	Q6578004	UNKNOWN			abstention
+enwiki-63565753-1	344	0	changed	Q18201858	UNKNOWN			abstention
+enwiki-63565753-1	345	0	changed	Q6087144	UNKNOWN			abstention
+enwiki-442386-1	5	0	proposal		Q5084513	Q5084513	1	match
+enwiki-1067819-1	57	3	proposal		Q4885855	Q4885855	2	match
+enwiki-1298854-3	8	3	proposal		Q4885855	Q4885855	2	match
+enwiki-24261399-4	0	2	proposal		Q4885855	Q4885855	2	match
+enwiki-43157889-2	1	2	proposal		Q4885855	Q4885855	2	match
+enwiki-57266729-1	25	3	proposal		Q4885855	Q4885855	2	match
+enwiki-63833654-1	0	1	proposal		Q4885855	Q4885855	2	match
+enwiki-63833654-1	3	2	proposal		Q4885855	Q4885855	2	match
+enwiki-64267355-1	21	3	proposal		Q4885855	Q4885855	2	match
+enwiki-79384863-3	35	3	proposal		Q4885855	Q4885855	2	match
+enwiki-11360772-6	20	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363277-3	15	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363277-8	23	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363353-11	12	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363353-11	28	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363353-13	7	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363383-5	6	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363383-6	29	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363383-7	2	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11363383-9	28	1	proposal		Q4885855	Q4885855	2	match
+enwiki-11573281-8	9	1	proposal		Q4885855	Q4885855	2	match
+enwiki-12736686-1	70	3	proposal		Q4885855	Q4885855	2	match
+enwiki-1456675-1	20	3	proposal		Q219127	Q219127	3	match
+enwiki-3794290-1	14	3	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	1	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	7	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	14	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	16	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	18	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	23	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	28	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	31	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	34	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	35	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	38	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	39	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	45	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	49	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	55	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	73	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	75	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	86	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	90	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	93	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	96	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	98	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	106	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	109	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	110	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	111	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	119	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	131	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	142	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	150	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	158	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	159	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	162	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	173	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	174	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	178	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	197	5	proposal		Q219127	Q219127	3	match
+enwiki-18687566-1	198	5	proposal		Q219127	Q219127	3	match
+enwiki-20793623-2	3	3	proposal		Q219127	Q219127	3	match
+enwiki-1831615-1	12	3	proposal		Q56164397	Q56164397	4	match
+enwiki-2068877-1	1	0	proposal		Q219127	Q219127	5	match
+enwiki-18687566-1	53	5	proposal		Q219127	Q219127	5	match
+enwiki-18687566-1	149	5	proposal		Q219127	Q219127	5	match
+enwiki-10930800-1	0	1	proposal		Q219127	Q219127	5	match
+enwiki-2477588-11	9	0	proposal		Q5110007	Q5110007	6	match
+enwiki-2940882-3	15	0	proposal		Q5110007	Q5110007	6	match
+enwiki-22978538-1	85	0	proposal		Q5110007	Q5110007	6	match
+enwiki-11494525-10	7	0	proposal		Q5110007	Q5110007	6	match
+enwiki-3780060-1	341	0	proposal		Q513702	Q513702	7	match
+enwiki-13909520-5	9	1	proposal		Q513702	Q513702	7	match
+enwiki-13909520-5	10	1	proposal		Q513702	Q513702	7	match
+enwiki-13909520-5	11	1	proposal		Q513702	Q513702	7	match
+enwiki-13909520-5	12	1	proposal		Q513702	Q513702	7	match
+enwiki-13909520-14	12	1	proposal		Q513702	Q513702	7	match
+enwiki-18811741-2	10	4	proposal		Q513702	Q513702	7	match
+enwiki-18811741-3	0	3	proposal		Q513702	Q513702	7	match
+enwiki-18811741-10	12	1	proposal		Q513702	Q513702	7	match
+enwiki-20019476-1	9	1	proposal		Q513702	Q513702	7	match
+enwiki-21894362-2	43	3	proposal		Q513702	Q513702	7	match
+enwiki-22596046-1	4	4	proposal		Q513702	Q513702	7	match
+enwiki-22893711-1	4	1	proposal		Q513702	Q513702	7	match
+enwiki-22893711-4	10	1	proposal		Q513702	Q513702	7	match
+enwiki-23197833-2	3	5	proposal		Q513702	Q513702	7	match
+enwiki-23197833-2	7	5	proposal		Q513702	Q513702	7	match
+enwiki-23197833-2	10	5	proposal		Q513702	Q513702	7	match
+enwiki-23197833-2	11	5	proposal		Q513702	Q513702	7	match
+enwiki-23197833-4	12	1	proposal		Q513702	Q513702	7	match
+enwiki-23385853-2	12	4	proposal		Q513702	Q513702	7	match
+enwiki-23385853-2	18	4	proposal		Q513702	Q513702	7	match
+enwiki-23385853-2	19	4	proposal		Q513702	Q513702	7	match
+enwiki-23385853-2	24	4	proposal		Q513702	Q513702	7	match
+enwiki-23385853-3	0	3	proposal		Q513702	Q513702	7	match
+enwiki-23385853-12	16	1	proposal		Q513702	Q513702	7	match
+enwiki-23395710-4	12	1	proposal		Q513702	Q513702	7	match
+enwiki-23650825-2	6	1	proposal		Q513702	Q513702	7	match
+enwiki-23650825-6	12	1	proposal		Q513702	Q513702	7	match
+enwiki-24221718-4	12	1	proposal		Q513702	Q513702	7	match
+enwiki-28995360-3	7	2	proposal		Q513702	Q513702	7	match
+enwiki-32474473-2	12	1	proposal		Q513702	Q513702	7	match
+enwiki-32627469-2	11	4	proposal		Q513702	Q513702	7	match
+enwiki-32627469-2	12	4	proposal		Q513702	Q513702	7	match
+enwiki-32627469-2	13	4	proposal		Q513702	Q513702	7	match
+enwiki-32627469-3	13	3	proposal		Q513702	Q513702	7	match
+enwiki-32627469-9	10	3	proposal		Q513702	Q513702	7	match
+enwiki-32627469-9	34	3	proposal		Q513702	Q513702	7	match
+enwiki-32627469-12	5	1	proposal		Q513702	Q513702	7	match
+enwiki-33473837-1	6	1	proposal		Q513702	Q513702	7	match
+enwiki-33700771-1	6	1	proposal		Q513702	Q513702	7	match
+enwiki-34398257-1	4	1	proposal		Q513702	Q513702	7	match
+enwiki-34691589-1	4	1	proposal		Q513702	Q513702	7	match
+enwiki-35019169-6	5	1	proposal		Q513702	Q513702	7	match
+enwiki-35257127-1	1	1	proposal		Q513702	Q513702	7	match
+enwiki-35257127-6	4	1	proposal		Q513702	Q513702	7	match
+enwiki-35628554-1	7	1	proposal		Q513702	Q513702	7	match
+enwiki-35628554-6	4	1	proposal		Q513702	Q513702	7	match
+enwiki-36195601-1	3	1	proposal		Q513702	Q513702	7	match
+enwiki-36265748-2	10	4	proposal		Q513702	Q513702	7	match
+enwiki-36265748-19	6	1	proposal		Q513702	Q513702	7	match
+enwiki-36296972-1	5	1	proposal		Q513702	Q513702	7	match
+enwiki-36296972-2	35	2	proposal		Q513702	Q513702	7	match
+enwiki-37014079-1	5	1	proposal		Q513702	Q513702	7	match
+enwiki-37216124-1	6	1	proposal		Q513702	Q513702	7	match
+enwiki-37369197-1	1	1	proposal		Q513702	Q513702	7	match
+enwiki-37369197-2	5	5	proposal		Q513702	Q513702	7	match
+enwiki-37369197-2	6	5	proposal		Q513702	Q513702	7	match
+enwiki-37369197-2	9	5	proposal		Q513702	Q513702	7	match
+enwiki-37586671-1	9	1	proposal		Q513702	Q513702	7	match
+enwiki-37586671-2	3	5	proposal		Q513702	Q513702	7	match
+enwiki-37874845-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874845-9	7	2	proposal		Q513702	Q513702	7	match
+enwiki-37874846-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874846-8	8	2	proposal		Q513702	Q513702	7	match
+enwiki-37874847-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874847-4	9	2	proposal		Q513702	Q513702	7	match
+enwiki-37874848-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874848-4	3	1	proposal		Q513702	Q513702	7	match
+enwiki-37874848-10	9	1	proposal		Q513702	Q513702	7	match
+enwiki-37874849-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874849-6	3	2	proposal		Q513702	Q513702	7	match
+enwiki-37874851-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874851-4	8	1	proposal		Q513702	Q513702	7	match
+enwiki-37874852-2	4	3	proposal		Q513702	Q513702	7	match
+enwiki-37874853-3	3	1	proposal		Q513702	Q513702	7	match
+enwiki-37874858-1	6	2	proposal		Q513702	Q513702	7	match
+enwiki-37874859-1	4	2	proposal		Q513702	Q513702	7	match
+enwiki-38755671-1	4	2	proposal		Q513702	Q513702	7	match
+enwiki-41472812-3	2	2	proposal		Q513702	Q513702	7	match
+enwiki-49430123-1	2	3	proposal		Q513702	Q513702	7	match
+enwiki-62232370-1	51	4	proposal		Q513702	Q513702	7	match
+enwiki-62232370-1	53	4	proposal		Q513702	Q513702	7	match
+enwiki-62232370-1	59	4	proposal		Q513702	Q513702	7	match
+enwiki-13029238-1	11	1	proposal		Q5292186	Q5292186	8	match
+enwiki-14797169-1	15	1	proposal		Q5292186	Q5292186	8	match
+enwiki-14797224-1	15	1	proposal		Q5292186	Q5292186	8	match
+enwiki-25945585-1	64	5	proposal		Q5292186	Q5292186	8	match
+enwiki-25945585-1	65	4	proposal		Q5292186	Q5292186	8	match
+enwiki-25945585-1	66	3	proposal		Q5292186	Q5292186	8	match
+enwiki-25945585-5	58	3	proposal		Q5292186	Q5292186	8	match
+enwiki-25945585-5	59	3	proposal		Q5292186	Q5292186	8	match
+enwiki-25945585-5	61	4	proposal		Q5292186	Q5292186	8	match
+enwiki-25973122-6	13	1	proposal		Q5292186	Q5292186	8	match
+enwiki-26052812-1	10	4	proposal		Q5292186	Q5292186	8	match
+enwiki-26052812-1	11	2	proposal		Q5292186	Q5292186	8	match
+enwiki-36742052-1	81	3	proposal		Q5292186	Q5292186	8	match
+enwiki-11458905-5	1	1	proposal		Q5292186	Q5292186	8	match
+enwiki-21026815-5	4	1	proposal		Q5292186	Q5292186	8	match
+enwiki-25307909-5	4	1	proposal		Q5292186	Q5292186	8	match
+enwiki-13807891-2	29	0	proposal		Q6194583	Q6194583	9	match
+enwiki-18291821-4	399	3	proposal		Q123048472	Q123048472	10	match
+enwiki-19332119-12	15	1	proposal		Q107615998	Q107615998	11	match
+enwiki-19436989-3	1	2	proposal		Q107615998	Q107615998	11	match
+enwiki-19485776-8	16	1	proposal		Q107615998	Q107615998	11	match
+enwiki-36427287-11	8	0	proposal		Q107615998	Q107615998	11	match
+enwiki-45427028-8	12	1	proposal		Q107615998	Q107615998	11	match
+enwiki-45446035-2	2	1	proposal		Q107615998	Q107615998	11	match
+enwiki-45446035-8	5	1	proposal		Q107615998	Q107615998	11	match
+enwiki-77117991-1	10	1	proposal		Q107615998	Q107615998	11	match
+enwiki-22798158-4	109	1	proposal		Q131751025	Q131751025	12	match
+enwiki-24111120-2	29	1	proposal		Q66697095	Q66697095	13	match
+enwiki-70373416-4	47	0	proposal		Q66697095	Q66697095	13	match
+enwiki-37125345-1	22	2	proposal		Q5477583	Q5477583	14	match
+enwiki-71617947-8	2	2	proposal		Q5477583	Q5477583	14	match
+enwiki-38431889-1	68	2	proposal		Q15733545	Q15733545	15	match
+enwiki-38464226-1	27	2	proposal		Q15733545	Q15733545	15	match
+enwiki-40627548-1	22	2	proposal		Q15733545	Q15733545	15	match
+enwiki-40627581-1	52	2	proposal		Q15733545	Q15733545	15	match
+enwiki-45292738-1	59	2	proposal		Q15733545	Q15733545	15	match
+enwiki-45292752-1	33	2	proposal		Q15733545	Q15733545	15	match
+enwiki-39893487-14	39	6	proposal		Q105447419	Q105447419	16	match
+enwiki-50041883-8	13	5	proposal		Q105447419	Q105447419	16	match
+enwiki-58360692-3	36	3	proposal		Q105447419	Q105447419	16	match
+enwiki-59757130-9	26	6	proposal		Q105447419	Q105447419	16	match
+enwiki-59896227-9	13	5	proposal		Q105447419	Q105447419	16	match
+enwiki-61336315-13	2	6	proposal		Q105447419	Q105447419	16	match
+enwiki-68281779-9	10	6	proposal		Q105447419	Q105447419	16	match
+enwiki-72254395-4	8	6	proposal		Q105447419	Q105447419	16	match
+enwiki-74002100-10	3	6	proposal		Q105447419	Q105447419	16	match
+enwiki-80022178-6	0	5	proposal		Q105447419	Q105447419	16	match
+enwiki-80328249-2	18	3	proposal		Q105447419	Q105447419	16	match
+enwiki-80328249-2	104	3	proposal		Q105447419	Q105447419	16	match
+enwiki-83610985-8	0	5	proposal		Q105447419	Q105447419	16	match
+enwiki-48402006-4	56	1	proposal		Q21191671	Q21191671	17	match
+enwiki-49600886-2	3	2	proposal		Q21191671	Q21191671	17	match
+enwiki-74191882-2	10	2	proposal		Q21191671	Q21191671	17	match
+enwiki-50395836-11	6	0	proposal		Q136440597	Q136440597	18	match
+enwiki-52769229-4	9	2	proposal		Q63150752	Q63150752	19	match
+enwiki-56427710-2	3	2	proposal		Q63150752	Q63150752	19	match
+enwiki-59055530-1	4	1	proposal		Q63150752	Q63150752	19	match
+enwiki-59055530-2	2	2	proposal		Q63150752	Q63150752	19	match
+enwiki-59055530-6	1	1	proposal		Q63150752	Q63150752	19	match
+enwiki-62673531-8	1	1	proposal		Q63150752	Q63150752	19	match
+enwiki-62700121-2	36	2	proposal		Q63150752	Q63150752	19	match
+enwiki-64637733-4	6	2	proposal		Q63150752	Q63150752	19	match
+enwiki-64637733-5	10	2	proposal		Q63150752	Q63150752	19	match
+enwiki-65187747-3	1	2	proposal		Q63150752	Q63150752	19	match
+enwiki-53649209-8	98	1	proposal		Q6011728	Q6011728	20	match
+enwiki-58277692-7	0	1	proposal		Q442813	Q442813	21	match
+enwiki-65265844-36	8	1	proposal		Q105718143	Q105718143	22	match
+enwiki-79776255-8	8	1	proposal		Q105718143	Q105718143	22	match
+enwiki-80452962-1	79	0	proposal		Q105718143	Q105718143	22	match
+enwiki-83576779-1	19	1	proposal		Q105718143	Q105718143	22	match
+enwiki-73256258-1	28	1	proposal		Q115786121	Q115786121	23	match
+enwiki-73256258-6	27	3	proposal		Q115786121	Q115786121	23	match
+enwiki-73256258-8	18	3	proposal		Q115786121	Q115786121	23	match
+enwiki-76411852-1	31	1	proposal		Q115786121	Q115786121	23	match
+enwiki-10158611-1	44	0	proposal		Q75892855	Q75892855	24	match

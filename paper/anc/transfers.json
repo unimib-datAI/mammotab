@@ -1,0 +1,553 @@
+{
+  "after_removing_canonical_by_page": {
+    "12662040": {
+      "all_disagree": 2
+    },
+    "14521740": {
+      "all_agree": 1
+    },
+    "146895": {
+      "all_disagree": 47
+    },
+    "17722465": {
+      "all_disagree": 4
+    },
+    "1950890": {
+      "all_agree": 1
+    },
+    "379375": {
+      "all_agree": 1
+    },
+    "39950865": {
+      "all_disagree": 2
+    },
+    "40968350": {
+      "all_agree": 2
+    },
+    "44108050": {
+      "all_disagree": 2
+    }
+  },
+  "different_display_prediction": {
+    "masked": 0,
+    "recipients": 0
+  },
+  "display_by_rule": {
+    "rule_abstains": {
+      "absent": 465153,
+      "match": 193034,
+      "miss": 518107
+    },
+    "rule_predicts": {
+      "match": 628196,
+      "miss": 389
+    }
+  },
+  "display_total": {
+    "absent": 465153,
+    "match": 821230,
+    "miss": 518496
+  },
+  "residual_witnesses": {
+    "by_kind": {
+      "different_title": {
+        "all_agree": 0,
+        "all_disagree": 57,
+        "distinct_witness_cells": 27,
+        "mixed": 0,
+        "pages": 5,
+        "recipients": 57,
+        "witness_pairs": 127
+      },
+      "redirect": {
+        "all_agree": 5,
+        "all_disagree": 0,
+        "distinct_witness_cells": 6,
+        "mixed": 0,
+        "pages": 4,
+        "recipients": 5,
+        "witness_pairs": 8
+      },
+      "section": {
+        "all_agree": 0,
+        "all_disagree": 0,
+        "distinct_witness_cells": 0,
+        "mixed": 0,
+        "pages": 0,
+        "recipients": 0,
+        "witness_pairs": 0
+      }
+    },
+    "overlapping_recipients": 0,
+    "witness_fields": [
+      "text",
+      "heading",
+      "transferred",
+      "kind",
+      "table",
+      "body_row",
+      "column",
+      "witness_item",
+      "link",
+      "recipients"
+    ],
+    "witnesses_by_page": {
+      "12662040": [
+        [
+          "Crowded House",
+          "Nominated work",
+          "Q1128045",
+          "different_title",
+          "enwiki-12662040-1",
+          0,
+          1,
+          "Q1771234",
+          "Crowded_House_(album)",
+          2
+        ],
+        [
+          "Crowded House",
+          "Nominated work",
+          "Q1128045",
+          "different_title",
+          "enwiki-12662040-1",
+          1,
+          1,
+          "Q1771234",
+          "Crowded_House_(album)",
+          2
+        ]
+      ],
+      "14521740": [
+        [
+          "Craig Morgan",
+          "Artist",
+          "Q1138616",
+          "redirect",
+          "enwiki-14521740-2",
+          47,
+          2,
+          "Q1138616",
+          "Craig_Morgan_(singer)",
+          1
+        ],
+        [
+          "Craig Morgan",
+          "Artist",
+          "Q1138616",
+          "redirect",
+          "enwiki-14521740-3",
+          24,
+          2,
+          "Q1138616",
+          "Craig_Morgan_(singer)",
+          1
+        ]
+      ],
+      "146895": [
+        [
+          "United Kingdom",
+          "Country",
+          "Q145",
+          "different_title",
+          "enwiki-146895-21",
+          0,
+          3,
+          "Q174193",
+          "United_Kingdom_of_Great_Britain_and_Ireland",
+          5
+        ],
+        [
+          "United Kingdom",
+          "Country",
+          "Q145",
+          "different_title",
+          "enwiki-146895-21",
+          2,
+          3,
+          "Q174193",
+          "United_Kingdom_of_Great_Britain_and_Ireland",
+          5
+        ],
+        [
+          "United Kingdom",
+          "Country",
+          "Q145",
+          "different_title",
+          "enwiki-146895-21",
+          25,
+          3,
+          "Q174193",
+          "United_Kingdom_of_Great_Britain_and_Ireland",
+          5
+        ],
+        [
+          "United States",
+          "Country",
+          "Q30",
+          "different_title",
+          "enwiki-146895-6",
+          8,
+          3,
+          "Q11220",
+          "United_States_Navy",
+          42
+        ]
+      ],
+      "17722465": [
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-1",
+          5,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          0,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          5,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          8,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          13,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          14,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          15,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          21,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          25,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          26,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          27,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ],
+        [
+          "New York City",
+          "Place",
+          "Q60",
+          "different_title",
+          "enwiki-17722465-2",
+          28,
+          4,
+          "Q8564794",
+          "Fort_Washington_Avenue_Armory",
+          4
+        ]
+      ],
+      "1950890": [
+        [
+          "Bogot\u00e1",
+          "Location",
+          "Q2841",
+          "redirect",
+          "enwiki-1950890-8",
+          7,
+          2,
+          "Q2841",
+          "Bogot\u00e1,_Colombia",
+          1
+        ]
+      ],
+      "379375": [
+        [
+          "Atlanta",
+          "City",
+          "Q23556",
+          "redirect",
+          "enwiki-379375-4",
+          8,
+          1,
+          "Q23556",
+          "Atlanta,_Georgia",
+          1
+        ]
+      ],
+      "39950865": [
+        [
+          "A Midsummer Night's Dream",
+          "Title",
+          "Q104871",
+          "different_title",
+          "enwiki-39950865-1",
+          4,
+          1,
+          "Q4658231",
+          "A_Midsummer_Night's_Dream_(1968_film)",
+          2
+        ]
+      ],
+      "40968350": [
+        [
+          "Dallas Smith",
+          "Artist",
+          "Q5211413",
+          "redirect",
+          "enwiki-40968350-4",
+          51,
+          2,
+          "Q5211413",
+          "Dallas_Smith_(singer)",
+          2
+        ],
+        [
+          "Dallas Smith",
+          "Artist",
+          "Q5211413",
+          "redirect",
+          "enwiki-40968350-4",
+          85,
+          2,
+          "Q5211413",
+          "Dallas_Smith_(singer)",
+          2
+        ]
+      ],
+      "44108050": [
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          3,
+          2,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          5,
+          4,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          6,
+          2,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          7,
+          2,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          9,
+          4,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          10,
+          2,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          13,
+          2,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ],
+        [
+          "Queensland",
+          "Final",
+          "Q36074",
+          "different_title",
+          "enwiki-44108050-2",
+          14,
+          2,
+          "Q25100824",
+          "Queensland_women's_state_handball_team",
+          2
+        ]
+      ]
+    }
+  },
+  "same_heading": {
+    "all_agree": 8891,
+    "all_disagree": 2,
+    "mixed": 55,
+    "no_usable_header": 1778,
+    "no_witness": 39886
+  },
+  "sha256": {
+    "archive": "87c47f8a278aa3ff2f75024b81087f341bd21ef954617bc9b65bd94d56ed35b6",
+    "index": "8b06b03c9b38ef4b1aa399f1a56f8ee062b470808ba1321e85f320bb64a6273c"
+  },
+  "validation_counts": {
+    "direct": 8595217,
+    "person_match": 109014,
+    "person_miss": 89,
+    "repeated": 1804879,
+    "selected_canonical_match": 627976,
+    "selected_fills": 50612,
+    "selected_match": 628196,
+    "selected_miss": 389,
+    "tables": 329473,
+    "two_canonical_match": 519182,
+    "two_canonical_miss": 300
+  },
+  "validation_pages": 151218,
+  "witness_decomposition": {
+    "after_removing_canonical": {
+      "all_agree": 5,
+      "all_disagree": 57
+    },
+    "both": {
+      "all_agree": 2,
+      "mixed": 55
+    },
+    "canonical_only": {
+      "all_agree": 8886
+    },
+    "other_only": {
+      "all_agree": 3,
+      "all_disagree": 2
+    }
+  }
+}

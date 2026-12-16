@@ -1,9 +1,10 @@
 """Generate the manuscript's numerical results from a completed SemTab replay."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import json
+import math
 from pathlib import Path
 import re
 
@@ -88,13 +89,16 @@ def evidence(path, report, task):
         yield from rows
 
 
-def distributions(root, report):
+def distributions(root, report, *, verify_pages=None):
     from mammotab_replay import CPA_EVIDENCE, CTA_EVIDENCE
     from utilities.wikidata_annotations import _cta_threshold
 
     cta = {key: Counter() for key in FILTERS["cta"]}
     cpa = {key: Counter() for key in FILTERS["cpa"]}
-    for _, _, kind, rows, direct in evidence(root / CTA_EVIDENCE, report, "cta"):
+    pages = {task: defaultdict(set) for task in FILTERS}
+    for table, _, kind, rows, direct in evidence(root / CTA_EVIDENCE, report, "cta"):
+        if verify_pages is not None:
+            pages["cta"][kind].add(int(table.split("-")[1]))
         n, d = int(rows), int(direct)
         if n <= 0 or not 0 <= d <= n:
             raise ValueError("Invalid CTA direct count")
@@ -105,7 +109,9 @@ def distributions(root, report):
             cta["threshold"][kind] += 1
         if d == n:
             cta["full"][kind] += 1
-    for _, _, _, kind, rows, eligible, distinct in evidence(root / CPA_EVIDENCE, report, "cpa"):
+    for table, _, _, kind, rows, eligible, distinct in evidence(root / CPA_EVIDENCE, report, "cpa"):
+        if verify_pages is not None:
+            pages["cpa"][kind].add(int(table.split("-")[1]))
         n, e, m = int(rows), int(eligible), int(distinct)
         if not 2 <= m <= e <= n:
             raise ValueError("Invalid CPA pair count")
@@ -118,6 +124,10 @@ def distributions(root, report):
                 cpa["half_five"][kind] += 1
         if e == n:
             cpa["full"][kind] += 1
+    if verify_pages is not None:
+        actual = {t: {k: len(ids) for k, ids in labels.items()} for t, labels in pages.items()}
+        if verify_pages != actual:
+            raise ValueError("Page counts differ from the replay evidence")
     return cta, cpa
 
 
@@ -148,9 +158,12 @@ def review_values(report, combined):
             or metadata.get("cells") != combined["reviewed_cells"]
             or metadata.get("tables") != combined["review_tables"]):
         raise ValueError("Corrections do not match the reviewed input or totals")
-    for status in ("reviewed_link", "reviewed_unlinked"):
-        if report["assigned_item_statuses"].get(status, 0) != combined[status]:
-            raise ValueError(f"Inconsistent item count for {status}")
+    # The first ledger is historical. A separate identity pass introduced
+    # more reviewed assignments in the final archive without editing it.
+    added = [report["assigned_item_statuses"].get(status, 0) - combined[status]
+             for status in ("reviewed_link", "reviewed_unlinked")]
+    if min(added) < 0 or sum(added) != report["final_refinement"]["counts"]["replaced"]:
+        raise ValueError("Reviewed assignments do not reconcile across the two intervention stages")
     values = {key: f"{combined[key]:,}" for key in REVIEW_COUNTS}
     for split, prefix in (("development", "dev"), ("validation", "test")):
         # A zero event count can be absent from a Counter serialized as JSON.
@@ -177,60 +190,101 @@ def review_values(report, combined):
     return values
 
 
-def audit_input(folder, report):
-    """Count groups spanning page partitions and compare sorted annotation sets."""
-    from contextlib import closing
-    import sqlite3
+def audit_input(folder, report, duplicates):
+    """Combine the final local audit, sibling conflicts and exact duplicate groups."""
+    import gzip
+    from mammotab_audit import RULES
 
-    checks = read_json(folder / "checks.json")
-    summary = read_json(folder / "summary.json")
-    if checks["sha256"] != report["sha256"] or checks["output_sha256"] != report["output_sha256"]:
-        raise ValueError("Audit and replay identify different archives or task streams")
-    counts = summary["tables"]
-    if sum(counts.values()) != report["counts"]["tables"] or counts.get("error"):
-        raise ValueError("Incomplete audit or structural errors")
-    db = (folder / "audit.sqlite").resolve().as_uri() + "?mode=ro"
-    pages = {}
-    with closing(sqlite3.connect(db, uri=True)) as con:
-        for name, key in con.execute("SELECT table_id, body_hash FROM duplicates JOIN tables USING(body_hash)"):
-            pages.setdefault(key.hex(), []).append(int(name.split("-")[1]) % 5 == 0)
-    repeated = sum(map(len, pages.values()))
-    if (repeated != summary["duplicates"]["tables"] or len(pages) != summary["duplicates"]["groups"]
-            or any(len(group) < 2 for group in pages.values())):
+    qa = read_json(folder / "audit.json")
+    digests = {f"{kind}/{task}_mammotab_{kind}.csv": qa["digests"][str((task, kind))]
+               for task in ("CEA", "CTA", "CPA") for kind in ("gt", "target")}
+    for task in FILTERS:
+        path = task + "_evidence.csv"
+        digests[path] = qa["digests"][path]
+    if (digests != report["output_sha256"] or duplicates["sha256"] != report["sha256"]
+            or qa["counts"]["tables"] != report["counts"]["tables"] or qa["orphan_transfers"]):
+        raise ValueError("Audit and replay differ")
+    groups = duplicates["groups"]
+    seen = {n for group in groups for n in group}
+    d = qa["duplicates"]
+    if (len(groups) != d["groups"] or len(seen) != d["instances"]
+            or len(seen) != sum(map(len, groups)) or any(len(group) < 2 for group in groups)
+            or duplicates["variants"] != d["different_labels"]):
         raise ValueError("Inconsistent duplicate inventory")
-    variants = set()
-    with (folder / "gruppi.csv").open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream):
-            key = row["gruppo_sha256"]
-            outcomes = [int(row["esiti_" + task]) for task in ("cea", "cta", "cpa")]
-            if (key in variants or key not in pages or len(pages[key]) != int(row["tabelle"])
-                    or min(outcomes) < 1 or not 1 < max(outcomes) <= len(pages[key])):
-                raise ValueError("Inconsistent annotation variants")
-            variants.add(key)
-    if len(variants) != summary["duplicates"]["ambiguous"]:
-        raise ValueError("Recheck duplicate groups before reporting label differences")
-    return {"sha256": checks["sha256"], "dup_groups": len(pages), "dup_tables": repeated,
-            "dup_cross": sum(len(set(group)) == 2 for group in pages.values()), "dup_variant": len(variants),
-            "warn_tables": counts.get("warning", 0), "review_only": counts.get("review", 0)}
+    # A missing transfer reported by the legacy test is intentional only if
+    # both the coordinate and the withheld item match the verified veto list.
+    vetoes = {(n, str(i), str(j)): q for n, i, j, q, _ in read_json(folder / "astensioni.json")}
+    warnings, reviews, flags, severity = set(), set(seen), Counter(), Counter()
+
+    def register(name, code):
+        level = RULES[code][0]
+        if level == "warning":
+            warnings.add(name)
+        elif level == "review":
+            reviews.add(name)
+        else:
+            raise ValueError(f"Unresolved structural error {code} at {name}")
+        flags[code] += 1
+        severity[level] += 1
+
+    with gzip.open(folder / "audit.csv.gz", "rt", encoding="utf-8-sig", newline="") as stream:
+        for record in csv.DictReader(stream):
+            n, code = record["table"], record["code"]
+            if code == "cea_repeat_missing":
+                key = n, record["row"], record["column"]
+                if key not in vetoes or not record["detail"].startswith(f"Atteso {vetoes.pop(key)} "):
+                    raise ValueError("Unexplained missing transfer")
+                flags["verified_identity_veto"] += 1
+            else:
+                register(n, code)
+    if vetoes or dict(flags) != qa["flags"] or dict(severity) != qa["severity"]:
+        raise ValueError("Local audit counts do not reconcile")
+    conflicts = read_json(folder / "conflitti.json")
+    if len(conflicts) != qa["conflicts"]:
+        raise ValueError("Incomplete context audit")
+    for name, code, *_ in conflicts:
+        register(name, code)
+    warning_flags = {"flag_" + key: flags[key] for key in
+                     ("header_row", "empty_item", "repeat_opposed", "unparsed")}
+    return dict(sha256=report["sha256"], dup_groups=len(groups), dup_tables=len(seen),
+                dup_cross=sum(len({int(n.split("-")[1]) % 5 == 0 for n in group}) == 2 for group in groups),
+                dup_variant=duplicates["variants"], warn_tables=len(warnings),
+                review_only=len(reviews - warnings), clear_tables=qa["counts"]["tables"] - len(reviews | warnings),
+                flag_total=severity["warning"], **warning_flags)
 
 
-def refinement_seconds(report, timing):
-    elapsed = timing["elapsed_ns"]
-    if (type(elapsed) is not int or elapsed <= 0
-            or timing["input_sha256"] != report["refinement"]["sha256"]
-            or timing["output_sha256"] != report["sha256"]
-            or timing["output_bytes"] != report["bytes"]
-            or timing["tables"] != report["counts"]["tables"]
-            or timing["cells"] != report["counts"]["cells"]):
-        raise ValueError("Invalid refinement timing or mismatched archive")
-    return f"{elapsed / 1e9:.1f}"
+def attach_masks(report, verification):
+    """Attach the separately recomputed final masking diagnostics.
+
+    The checkpoint is authoritative only for intervention counts before
+    the final correction stage. No checkpoint masks enter the results.
+    """
+    base = report["refinement"]
+    final = verification["refinement"]
+    if report["sha256"] != verification["sha256"]:
+        raise ValueError("Masking used another archive")
+    frozen = {*REVIEW_COUNTS, "phase", "production_country", "residence", "tables_changed"}
+    for split in ("development", "validation"):
+        checked = verification["checked_counts"][split]
+        historical = {key: base[split][key] for key in frozen}
+        if (checked.keys() != base[split].keys() - frozen
+                or final[split] != {**historical, **checked}
+                or verification["measurements"][split] != final[split]):
+            raise ValueError("Incomplete final masks or changed historical intervention record")
+    for key in ("sha256", "corrections", "split", "method", "reference_only"):
+        if base[key] != final[key]:
+            raise ValueError(f"Different intervention metadata at {key}")
+    report["refinement"] = final
 
 
 def audit_values(report, audit):
     counts = {k: v for k, v in audit.items() if k != "sha256"}
     check_counts(counts, "audit")
     n = report["counts"]["tables"]
-    if (audit["sha256"] != report["sha256"] or counts["warn_tables"] + counts["review_only"] > n
+    if (audit["sha256"] != report["sha256"] or counts["warn_tables"] + counts["review_only"] + counts["clear_tables"] != n
+            or counts["flag_total"] < counts["warn_tables"]
+            or counts["flag_total"] != sum(counts["flag_" + key] for key in
+                                            ("header_row", "empty_item", "repeat_opposed", "unparsed"))
             or not 2 * counts["dup_groups"] <= counts["dup_tables"] <= n
             or max(counts["dup_cross"], counts["dup_variant"]) > counts["dup_groups"]):
         raise ValueError("Inconsistent audit counts")
@@ -283,8 +337,13 @@ def sensitivity_values(report, sensitivity):
         if totals["canonical"][name] != test["selected_canonical" + suffix]:
             raise ValueError("Canonical masks disagree with replay")
     values = {"sens_pages": f"{pages:,}", "sens_attempts": f'{kept["predictions"]:,}',
-              "sens_miss": f'{kept["misses"]:,}', "sens_agreement": pct(kept["matches"], kept["predictions"], 5)}
+              "sens_miss": f'{kept["misses"]:,}', "sens_agreement": pct(kept["matches"], kept["predictions"], 3)}
     totals["redirect"].update(totals["redirect_title"])
+    indirect = totals["redirect"] + totals["section"]
+    values.update(redirect_section_n=f'{indirect["predictions"]:,}',
+                  redirect_section_match=f'{indirect["matches"]:,}',
+                  redirect_section_agreement=pct(indirect["matches"], indirect["predictions"]),
+                  alias_miss_share=pct(totals["alias"]["misses"], test["selected_miss"]))
     for kind in ("alias", "redirect", "section"):
         values[kind + "_n"] = f'{totals[kind]["predictions"]:,}'
         values[kind + "_match"] = f'{totals[kind]["matches"]:,}'
@@ -345,6 +404,12 @@ def refinement_values(report, siblings):
                 values[prefix + "_covered"] = pct(attempts, part["repeated"])
                 values[prefix + "_abstain"] = f'{part["repeated"] - attempts:,}'
                 values[prefix + "_all"] = pct(attempts, part["direct"])
+                values[prefix + "_person_predictions"] = pct(part["person_match"] + part["person_miss"], attempts)
+                values[prefix + "_person_transfers"] = pct(part["person_fills"], part["selected_fills"])
+            elif rule == "unanimous":
+                values[prefix + "_unanimous_covered"] = pct(attempts, part["repeated"])
+    values["test_recipient_pages"] = f'{siblings["recipient_pages"]:,}'
+    values["test_partition_pages"] = f'{siblings["held_out_pages"]:,}'
     for variant in ("same_header", "text_only"):
         counts = siblings[variant]
         check_counts(counts, variant)
@@ -360,6 +425,38 @@ def refinement_values(report, siblings):
         values[variant + "_coverage"] = pct(counts["witnessed"], counts["total"])
         values[variant + "_agreement"] = pct(counts["all_agree"], counts["witnessed"])
     return values
+
+
+def missing_probability(total, keep, freq):
+    """Probability that every one of freq instances falls outside a uniform sample."""
+    if not 0 <= keep <= total or not 1 <= freq <= total:
+        raise ValueError("Invalid sample size or label count")
+    if freq > total - keep:
+        return 0.0
+    probability = 1.0
+    for i in range(freq):
+        probability *= (total - keep - i) / (total - i)
+        if not probability:
+            break
+    return probability
+
+
+def controls(task, base, retained, pages):
+    if pages.keys() != base.keys() or any(not 1 <= n <= base[k] for k, n in pages.items()):
+        raise ValueError(f"{task}: incompatible page counts")
+    total, keep = base.total(), retained.total()
+    lost = len(base) - len(retained)
+    record_loss = math.fsum(missing_probability(total, keep, n) for n in base.values())
+    # One independent Bernoulli draw per page. The expected number of
+    # assignments, but not the realized sample size, equals keep.
+    page_loss = math.fsum(((total - keep) / total) ** n for n in pages.values())
+    return {
+        task + "_discarded": f"{total - keep:,}",
+        task + "_discarded_pct": pct(total - keep, total),
+        task + "_record_loss": f"{record_loss:,.2f}",
+        task + "_page_loss": f"{page_loss:,.2f}",
+        task + "_record_ratio": f"{lost / record_loss:.2f}",
+    }
 
 
 def manuscript_values(report, cta, cpa):
@@ -409,6 +506,20 @@ def manuscript_values(report, cta, cpa):
         data[key + "_pct"] = pct(counts[key], total)
     for task, groups in (("cta", cta), ("cpa", cpa)):
         data.update(shifts(task, groups))
+    # Distinguish assignments of labels that disappear entirely from
+    # discarded assignments whose label survives on other coordinates.
+    for task, groups, rule in (("cta", cta, "threshold"), ("cpa", cpa, "half")):
+        base = groups["all"]
+        missing = base.keys() - groups[rule].keys()
+        mass = sum(base[k] for k in missing)
+        data[task + "_lost_singletons"] = f"{sum(base[k] == 1 for k in missing):,}"
+        data[task + "_lost_mass"] = f"{mass:,}"
+        data[task + "_lost_mass_pct"] = pct(mass, base.total(), 3)
+        data[task + "_vocab_loss"] = pct(len(missing), len(base))
+    if not cta["all"]["Q2431196"] or cta["threshold"]["Q2431196"]:
+        raise ValueError("Check the audiovisual work example")
+    data["audiovisual_all"] = f'{cta["all"]["Q2431196"]:,}'
+    data["audiovisual_any"] = f'{cta["any"]["Q2431196"]:,}'
     for label, groups, rule in (("Q5", cta, "threshold"), ("P175", cpa, "full"), ("P54", cpa, "full")):
         n, retained = groups["all"][label], groups[rule][label]
         data[label] = f"{n:,}"
@@ -456,17 +567,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replay", type=Path, help="Recompute aggregate files from a MammoTab replay directory")
     parser.add_argument("--siblings", type=Path, help="Recompute with the sibling-table diagnostic JSON")
-    parser.add_argument("--audit", type=Path, help="Full audit folder with duplicate comparison")
-    parser.add_argument("--verification", type=Path, help="Independent verification JSON for corrected data")
+    parser.add_argument("--audit", type=Path, help="qa folder produced by the correction kit")
+    parser.add_argument("--verification", type=Path, help="Masked-run verification JSON for the release")
     parser.add_argument("--output", type=Path, default=Path("results.tex"))
     args = parser.parse_args()
     folder = Path(__file__).parent
+    pages = read_json(folder / "pages.json")
     if args.replay:
-        if not args.siblings:
-            parser.error("--replay requires --siblings")
+        if not (args.siblings and args.verification and args.audit):
+            parser.error("--replay requires --siblings, --verification and --audit")
         report = read_json(args.replay / "report.json")
+        verification = read_json(args.verification)
+        attach_masks(report, verification)
         siblings = read_json(args.siblings)
-        cta, cpa = distributions(args.replay, report)
+        cta, cpa = distributions(args.replay, report, verify_pages=pages)
     else:
         if args.siblings or args.verification or args.audit:
             parser.error("--siblings, --verification and --audit require --replay")
@@ -474,19 +588,17 @@ if __name__ == "__main__":
         siblings = read_json(folder / "siblings.json")
         cta, cpa = load_counts(folder / "cta.tsv"), load_counts(folder / "cpa.tsv")
     values = manuscript_values(report, cta, cpa)
+    for task, groups, rule in (("cta", cta, "threshold"), ("cpa", cpa, "half")):
+        values.update(controls(task, groups["all"], groups[rule], pages[task]))
     values.update(refinement_values(report, siblings))
     if "corrections" in report["refinement"]:
         extra = folder / "sensitivity.json"
-        if args.replay and not (args.verification and args.audit):
-            parser.error("Corrected archives require --verification and --audit with --replay")
-        subset = sensitivity_input(read_json(args.verification), report) if args.replay else read_json(extra)
+        subset = sensitivity_input(verification, report) if args.replay else read_json(extra)
         values.update(sensitivity_values(report, subset))
         audit_file = folder / "audit.json"
-        audit = audit_input(args.audit, report) if args.replay else read_json(audit_file)
+        audit = (audit_input(args.audit, report, read_json(args.replay / "duplicates.json"))
+                 if args.replay else read_json(audit_file))
         values.update(audit_values(report, audit))
-        timing_file = folder / "timing.json"
-        if timing_file.exists():
-            values["refinement_seconds"] = refinement_seconds(report, read_json(timing_file))
         if args.replay:
             audit_file.write_text(json.dumps(audit, sort_keys=True, indent=2) + "\n", encoding="ascii")
             extra.write_text(json.dumps(subset, sort_keys=True, indent=2) + "\n", encoding="ascii")
@@ -494,7 +606,7 @@ if __name__ == "__main__":
         (folder / "siblings.json").write_bytes(args.siblings.read_bytes())
         for task, groups in (("cta", cta), ("cpa", cpa)):
             write_counts(folder / f"{task}.tsv", groups)
-        (folder / "report.json").write_bytes((args.replay / "report.json").read_bytes())
+        (folder / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="ascii")
     lines = ["% Generated from aggregate counts by analysis.py."]
     lines += [rf"\expandafter\def\csname mt@{key}\endcsname{{{val}}}" for key, val in sorted(values.items())]
     args.output.write_text("\n".join(lines) + "\n", encoding="ascii")
